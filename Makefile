@@ -1,0 +1,30 @@
+BIRD ?= /workspace/data/bird
+OUT  ?= /workspace/data/processed
+MODEL ?= /workspace/models/qwen3-4b
+
+.PHONY: data test lint eval sft grpo bench mcp
+
+data:
+	python -m sqlr1.data --bird-dir $(BIRD) --out-dir $(OUT) --tokenizer $(MODEL)
+
+test:
+	pytest -q
+
+lint:
+	ruff check .
+
+# Targets below are filled in on the pod (Day 1 prompts 2-4, Day 2-3).
+eval:
+	python -m sqlr1.eval --model $(MODEL) $(ARGS)
+
+sft:
+	python -m sqlr1.train_sft --config configs/sft.yaml
+
+grpo:
+	python -m sqlr1.train_grpo --config configs/grpo.yaml
+
+bench:
+	bash bench/run_bench.sh
+
+mcp:
+	python mcp_server/server.py

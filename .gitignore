@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+.pytest_cache/
+.ruff_cache/
+.env
+wandb/
+# data, weights and checkpoints live on /workspace, never in git
+data/
+models/
+ckpt/
+*.sqlite
+*.db
+*.safetensors
+# keep small metric JSON + charts, skip bulky prediction dumps
+bench/results/*predictions*.jsonl
