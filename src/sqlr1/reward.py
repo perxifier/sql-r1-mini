@@ -23,6 +23,9 @@ Things to decide and be able to defend in an interview:
 
 from __future__ import annotations
 
+from sqlr1.data import extract_sql
+from sqlr1.execute import execute_sql, execute_sql_cached
+
 CORRECT = 1.0
 EXECUTES = 0.1
 FAILS = 0.0
@@ -30,7 +33,18 @@ FAILS = 0.0
 
 def score_completion(text: str, db_path: str, gold_sql: str) -> float:
     """Score one model completion (plain text) against the gold SQL. Returns 1.0 / 0.1 / 0.0."""
-    raise NotImplementedError("implement me: see the module docstring")
+    sql = extract_sql(text)
+    if sql is None:
+        return FAILS
+    pred = execute_sql(db_path, sql)
+    if not pred.ok:
+        return FAILS
+    gold = execute_sql_cached(db_path, gold_sql)
+    if not gold.ok:
+        return 0.1
+    if set(pred.rows) == set(gold.rows):
+        return CORRECT
+    return EXECUTES
 
 
 def sql_reward(completions, db_path, gold_sql, **kwargs) -> list[float]:
@@ -45,4 +59,10 @@ def sql_reward(completions, db_path, gold_sql, **kwargs) -> list[float]:
 
     Returns a list of floats, one per completion.
     """
-    raise NotImplementedError("implement me: see the module docstring")
+    rewards = []
+    for comp, db, gold in zip(completions, db_path, gold_sql, strict=True):
+        if isinstance(comp, list):
+            # conversational completion: extract the last assistant message
+            comp = comp[-1]["content"]
+        rewards.append(score_completion(comp, db, gold))
+    return rewards
