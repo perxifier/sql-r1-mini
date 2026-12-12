@@ -5,6 +5,43 @@ Text-to-SQL with RL. Post-train Qwen3-4B-Instruct-2507 with LoRA SFT, then GRPO
 with an execution-based reward on BIRD. Serve with vLLM, benchmark vs SGLang,
 expose as an MCP tool. Deadline: Mon Dec 7. Scope is fixed; propose cuts, not additions.
 
+## Progress (keep this section current; it is how the laptop, desktop and pod stay in sync)
+Last updated: 2026-12-11
+
+Done
+- [x] Foundation: execute.py, schema.py, data.py, tests, CPU CI (commit 4963136)
+- [x] reward.py hand-written by the user; all reward tests pass (commit 9e0c835)
+
+Not started / unconfirmed (update when true)
+- [ ] RunPod H100 + 150 GB volume at /workspace, SSH key added, VS Code Remote-SSH working
+- [ ] Pod envs (.venv-train, .venv-sglang), HF + W&B logins, Qwen weights downloaded
+- [ ] BIRD train + dev downloaded and unzipped (zip inside zip) under /workspace/data/bird
+- [ ] `make data` smoke test (--limit 20), then full run; record filter counts + holdout size here
+- [ ] eval.py + base-model dev baseline
+- [ ] LoRA SFT, then holdout eval base vs SFT to pick the GRPO start
+- [ ] train_grpo.py, 20-step smoke test, full overnight run
+- [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
+- [ ] MCP server, Dockerfile + compose, README results, demo
+
+Next up: bring the pod online and run the data smoke test (see the checklist above).
+
+Results so far (fill in from bench/results/*.json; link W&B runs here)
+- none yet
+
+### Sync routine
+Git is the only channel between machines. Data, model weights and checkpoints live on the
+pod's /workspace and are NOT in git, so anything another machine needs to know goes in this
+section or in bench/results/ (small JSON and charts are committed).
+- Start of every session: `git pull`, then read this Progress section before doing anything.
+- End of every session, and after each finished step: update the checkboxes, "Last updated",
+  "Next up" and "Results so far" above, then commit and push. Claude does this without being
+  asked; include any pod-side facts (paths, run names, W&B links, counts) that the other
+  machine can't see.
+- Code written on a laptop/desktop (no GPU) is limited to what runs on CPU: data, schema,
+  execute, reward, tests, docs, CI. Anything touching the GPU is run on the pod, then
+  committed from there.
+- If `git pull` reports conflicts in this section, keep both sides' completed items.
+
 ## Environment
 - GPU pod: 1x H100 80GB. Persistent files live under /workspace only.
 - Training/vLLM env: source /workspace/.venv-train/bin/activate
