@@ -1,4 +1,4 @@
-"""Spec for src/sqlr1/reward.py (which you write). Red until it's implemented."""
+"""Spec for src/sqlr1/reward.py."""
 
 import pytest
 from conftest import row_count

@@ -4,8 +4,6 @@
     0.1  the predicted SQL runs but returns a different result
     0.0  no ```sql block, or the SQL errors / times out
 
->>> YOU WRITE THIS FILE. Make `pytest tests/test_reward.py -q` go green. <<<
-
 Pieces you'll need (already written):
     from sqlr1.data import extract_sql              # text -> SQL string or None
     from sqlr1.execute import execute_sql           # run model SQL: ExecResult(rows, error, ...)
@@ -41,7 +39,7 @@ def score_completion(text: str, db_path: str, gold_sql: str) -> float:
         return FAILS
     gold = execute_sql_cached(db_path, gold_sql)
     if not gold.ok:
-        return 0.1
+        return EXECUTES  # gold SQL should never fail, but if it does, give a small reward
     if set(pred.rows) == set(gold.rows):
         return CORRECT
     return EXECUTES

@@ -1,7 +1,11 @@
+from collections import Counter
+
 import pytest
 from conftest import LONG_TEXT
 
+from sqlr1 import data
 from sqlr1.data import build_messages, extract_sql, filter_train, split_holdout
+from sqlr1.execute import ExecResult
 from sqlr1.schema import MAX_CELL_CHARS, schema_text
 
 
@@ -82,3 +86,25 @@ def test_split_holdout_is_disjoint_and_deterministic():
     assert len(hold) == 10 and len(train) == 90
     assert not {r["id"] for r in train} & {r["id"] for r in hold}
     assert split_holdout(records, size=10, seed=0)[1] == hold
+
+
+def test_filter_train_retries_timeouts_alone(db_path, monkeypatch):
+    """A gold query that times out under parallel load gets one solo retry before it's dropped."""
+    flaky, slow = "SELECT 1 AS flaky", "SELECT 1 AS slow"
+    real = data.execute_sql
+    calls = Counter()
+
+    def busy_machine(path, sql, timeout_s):
+        calls[sql] += 1
+        if sql == flaky and calls[sql] == 1:  # first try loses out to the other workers
+            return ExecResult(None, "timeout", timeout_s)
+        if sql == slow:  # genuinely too slow, every time
+            return ExecResult(None, "timeout", timeout_s)
+        return real(path, sql, timeout_s=timeout_s)
+
+    monkeypatch.setattr(data, "execute_sql", busy_machine)
+    records = [_rec(db_path, flaky), _rec(db_path, slow)]
+    kept, report = filter_train(records)
+    assert kept == records[:1]
+    assert report["dropped_gold_timeout"] == 1
+    assert report["kept_after_timeout_retry"] == 1

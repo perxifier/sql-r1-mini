@@ -29,6 +29,9 @@ INSTRUCTION = (
 HOLDOUT_SIZE = 300
 MAX_PROMPT_TOKENS = 4096
 GOLD_TIMEOUT_S = 5.0
+# Inside a container os.cpu_count() reports the host's cores, not the pod's share. Too many
+# threads slow every query down and turn fast gold queries into false timeouts.
+FILTER_WORKERS = min(16, os.cpu_count() or 4)
 
 # KNOW THIS LINE: we take the LAST ```sql block, so a model may draft and then revise.
 # No block (or an unterminated one, e.g. cut off by max_tokens) means no answer.
@@ -104,11 +107,22 @@ def _gold_status(rec: dict) -> str:
 def filter_train(records: list[dict], tokenizer=None) -> tuple[list[dict], dict]:
     """Drop examples whose gold SQL fails, times out or returns nothing, and (if a
     tokenizer is given) examples whose prompt exceeds MAX_PROMPT_TOKENS."""
-    with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
+    with ThreadPoolExecutor(max_workers=FILTER_WORKERS) as pool:
         statuses = list(pool.map(_gold_status, records))
+
+    # KNOW THIS LINE: the timeout is wall-clock time, so in the parallel pass a query can time
+    # out only because the other workers were busy with the CPU or disk. Re-run those alone
+    # before dropping them, so "timeout" means the query itself is slow.
+    retry = [i for i, s in enumerate(statuses) if s == "timeout"]
+    if retry:
+        print(f"re-checking {len(retry)} gold timeouts one at a time", flush=True)
+    for i in retry:
+        statuses[i] = _gold_status(records[i])
+
     counts = {"total": len(records)}
     for s in ("error", "timeout", "empty"):
         counts[f"dropped_gold_{s}"] = statuses.count(s)
+    counts["kept_after_timeout_retry"] = sum(statuses[i] == "ok" for i in retry)
     kept = [r for r, s in zip(records, statuses, strict=True) if s == "ok"]
 
     if tokenizer is not None:

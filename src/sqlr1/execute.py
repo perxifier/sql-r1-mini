@@ -12,7 +12,6 @@ from __future__ import annotations
 import sqlite3
 import time
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 
 DEFAULT_TIMEOUT_S = 5.0
@@ -73,10 +72,21 @@ def execute_sql(
         conn.close()
 
 
-@lru_cache(maxsize=50_000)
+# One entry per distinct gold query (~9k for BIRD train), so it is left unbounded.
+_gold_cache: dict[tuple[str, str, float], ExecResult] = {}
+
+
 def execute_sql_cached(
     db_path: str, sql: str, timeout_s: float = DEFAULT_TIMEOUT_S
 ) -> ExecResult:
     """Same as execute_sql but memoized. Use for GOLD queries only: during GRPO the same
     gold SQL is compared against 8 completions per prompt, every epoch."""
-    return execute_sql(db_path, sql, timeout_s)
+    key = (str(db_path), sql, timeout_s)
+    if key in _gold_cache:
+        return _gold_cache[key]
+    res = execute_sql(db_path, sql, timeout_s)
+    # KNOW THIS LINE: never cache a timeout. Under load a fast gold query can time out once;
+    # caching that would score the prompt as "gold failed" for the rest of training.
+    if res.error != "timeout":
+        _gold_cache[key] = res
+    return res

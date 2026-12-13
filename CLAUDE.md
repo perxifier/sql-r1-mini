@@ -3,7 +3,8 @@
 ## Project
 Text-to-SQL with RL. Post-train Qwen3-4B-Instruct-2507 with LoRA SFT, then GRPO
 with an execution-based reward on BIRD. Serve with vLLM, benchmark vs SGLang,
-expose as an MCP tool. Deadline: Mon Dec 7. Scope is fixed; propose cuts, not additions.
+expose as an MCP tool. No hard deadline (as of Dec 12): get as far as possible each session.
+Scope is fixed; propose cuts, not additions.
 
 ## Progress (keep this section current; it is how the laptop, desktop and pod stay in sync)
 Last updated: 2026-12-12
@@ -12,6 +13,8 @@ Done
 - [x] Foundation: execute.py, schema.py, data.py, tests, CPU CI (commit 4963136)
 - [x] reward.py hand-written by the user; all reward tests pass (commit 9e0c835)
 - [x] scripts/setup_pod.sh + pod_env.sh written on the laptop (NOT yet run on a pod)
+- [x] filter_train: capped threads + solo retry of gold timeouts; gold cache never keeps a
+      timeout (both: a busy machine must not turn a fast query into a dropped/failed one)
 
 Not started / unconfirmed (update when true)
 - [ ] RunPod H100 + 150 GB volume at /workspace, SSH key added, VS Code Remote-SSH working

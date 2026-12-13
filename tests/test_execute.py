@@ -2,7 +2,8 @@ import sqlite3
 
 from conftest import row_count
 
-from sqlr1.execute import execute_sql, execute_sql_cached
+from sqlr1 import execute
+from sqlr1.execute import ExecResult, execute_sql, execute_sql_cached
 
 
 def test_select_returns_rows(db_path):
@@ -71,3 +72,13 @@ def test_file_is_untouched_by_readonly_connection(db_path):
     conn = sqlite3.connect(db_path)
     assert conn.execute("SELECT COUNT(*) FROM schools").fetchone()[0] == 4
     conn.close()
+
+
+def test_cached_does_not_keep_timeouts(db_path, monkeypatch):
+    """A gold query that timed out once (busy machine) is re-run next time, not cached."""
+    outcomes = iter([ExecResult(None, "timeout", 5.0), ExecResult(((1,),), None, 0.01)])
+    monkeypatch.setattr(execute, "execute_sql", lambda *args, **kwargs: next(outcomes))
+    sql = "SELECT 'not cached after a timeout'"
+    assert execute_sql_cached(db_path, sql).error == "timeout"
+    assert execute_sql_cached(db_path, sql).rows == ((1,),)
+    assert execute_sql_cached(db_path, sql).rows == ((1,),)  # cached now: no third run
