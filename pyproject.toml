@@ -11,8 +11,8 @@ dependencies = []  # core (data/schema/execute/reward) is stdlib-only, so CI sta
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
-# GPU env on the pod installs these directly (see CLAUDE.md); listed for reference.
-train = ["vllm", "trl", "peft", "transformers", "datasets", "accelerate", "wandb"]
+# GPU env on the pod (scripts/setup_pod.sh). trl[vllm] pins a vLLM that TRL's GRPO supports.
+train = ["trl[vllm]", "peft", "transformers", "datasets", "accelerate", "wandb"]
 serve = ["fastmcp", "openai"]
 
 [tool.setuptools.packages.find]

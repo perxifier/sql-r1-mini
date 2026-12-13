@@ -6,11 +6,12 @@ with an execution-based reward on BIRD. Serve with vLLM, benchmark vs SGLang,
 expose as an MCP tool. Deadline: Mon Dec 7. Scope is fixed; propose cuts, not additions.
 
 ## Progress (keep this section current; it is how the laptop, desktop and pod stay in sync)
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 
 Done
 - [x] Foundation: execute.py, schema.py, data.py, tests, CPU CI (commit 4963136)
 - [x] reward.py hand-written by the user; all reward tests pass (commit 9e0c835)
+- [x] scripts/setup_pod.sh + pod_env.sh written on the laptop (NOT yet run on a pod)
 
 Not started / unconfirmed (update when true)
 - [ ] RunPod H100 + 150 GB volume at /workspace, SSH key added, VS Code Remote-SSH working
@@ -23,7 +24,9 @@ Not started / unconfirmed (update when true)
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: bring the pod online and run the data smoke test (see the checklist above).
+Next up: create the pod (manual steps at the top of scripts/setup_pod.sh), run that script
+in tmux, record the BIRD counts it prints, then the `make data` smoke test. Then eval.py
+(written on the pod, where vLLM can be smoke-tested).
 
 Results so far (fill in from bench/results/*.json; link W&B runs here)
 - none yet
@@ -43,7 +46,8 @@ section or in bench/results/ (small JSON and charts are committed).
 - If `git pull` reports conflicts in this section, keep both sides' completed items.
 
 ## Environment
-- GPU pod: 1x H100 80GB. Persistent files live under /workspace only.
+- GPU pod: 1x H100 80GB. Persistent files live under /workspace only. After every pod
+  restart, re-run scripts/setup_pod.sh (fast; restores ~/.bashrc, uv, tmux).
 - Training/vLLM env: source /workspace/.venv-train/bin/activate
 - SGLang env: source /workspace/.venv-sglang/bin/activate (never mix the two)
 - Model: /workspace/models/qwen3-4b   Data: /workspace/data/bird/

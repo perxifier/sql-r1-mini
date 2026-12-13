@@ -5,7 +5,7 @@ MODEL ?= /workspace/models/qwen3-4b
 .PHONY: data test lint eval sft grpo bench mcp
 
 data:
-	python -m sqlr1.data --bird-dir $(BIRD) --out-dir $(OUT) --tokenizer $(MODEL)
+	python -m sqlr1.data --bird-dir $(BIRD) --out-dir $(OUT) --tokenizer $(MODEL) $(ARGS)
 
 test:
 	pytest -q
