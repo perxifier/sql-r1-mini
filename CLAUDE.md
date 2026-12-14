@@ -23,21 +23,29 @@ Done
       vllm 0.35.0, trl 1.20.0, peft 0.22.0, transformers 5.25.1 (env/train-lock.txt)
 - [x] HF login: write token `runpod-sql-r1`, stored at /workspace/.cache/huggingface/token
 - [x] Switched experiment tracking from W&B to Trackio (see Decisions)
+- [x] Runpod plugin for Claude Code installed + signed in (OAuth): Claude can list/create pods
+      and run commands on them (exec-pod), no SSH needed. Volume `h03krd6xdf` lives in EUR-IS-1,
+      so every pod must be in EUR-IS-1. Old H100 pod `b30d9mi13h20te` is EXITED and could not
+      restart (its host GPU was taken). Current pod: L4 `0tlziw93ybv7a3` ($0.69/hr) for data +
+      smoke tests; H100 only for SFT/GRPO.
+- [x] setup_pod.sh re-run on the L4 (2026-12-14): trackio 0.47.0 installed, HF logged in
+- [x] BIRD counts: train 9428 questions / 69 DBs (31 GB), dev 1534 / 11 DBs. SGLang env OK.
+- [x] `make data` smoke (--limit 20, /workspace/data/smoke): 11/20 dropped as gold timeouts,
+      but the same 20 gold queries all run in 0.0-3.6 s when timed alone. Cause under
+      investigation (see Next up); do NOT run the full `make data` until it is fixed.
 
 Not started / unconfirmed (update when true)
-- [ ] `uv pip install trackio` on the pod (or re-run setup_pod.sh, which now installs it)
-- [ ] Record BIRD counts: `grep -E "questions,|WARN" /workspace/logs/setup_pod.log`
-      (WARN = SGLang install failed; only the Day 2 benchmark needs it)
-- [ ] `make data` smoke test (--limit 20), then full run; record filter counts + holdout size here
+- [ ] Fix the false gold timeouts, then full `make data`; record filter counts + holdout size here
 - [ ] eval.py + base-model dev baseline
 - [ ] LoRA SFT, then holdout eval base vs SFT to pick the GRPO start
 - [ ] train_grpo.py, 20-step smoke test, full overnight run
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: on the next pod session, install trackio, record the BIRD counts, run the
-`make data` smoke test, then the full `make data` in tmux. Then eval.py (written on the pod,
-where vLLM can be smoke-tested).
+Next up: fix the false gold timeouts in the data filter (the smoke test dropped 11/20 queries
+that take < 4 s alone; the first 20 train questions are all on movie_platform, 4.1 GB), then
+the full `make data` in the background. Then eval.py and train_sft.py, both smoke-tested on
+the L4, then switch to an H100 in EUR-IS-1 for the overnight SFT run.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
 - none yet
