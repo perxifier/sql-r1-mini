@@ -30,21 +30,22 @@ Done
       smoke tests; H100 only for SFT/GRPO.
 - [x] setup_pod.sh re-run on the L4 (2026-12-14): trackio 0.47.0 installed, HF logged in
 - [x] BIRD counts: train 9428 questions / 69 DBs (31 GB), dev 1534 / 11 DBs. SGLang env OK.
-- [x] `make data` smoke (--limit 20, /workspace/data/smoke): 11/20 dropped as gold timeouts,
-      but the same 20 gold queries all run in 0.0-3.6 s when timed alone. Cause under
-      investigation (see Next up); do NOT run the full `make data` until it is fixed.
+- [x] False gold timeouts fixed (commit 1df562f). Cause: cold page reads from the network
+      volume pushed 2-4 s gold queries past the 5 s timeout (smoke test: 11/20 dropped).
+      setup_pod.sh now rsyncs BIRD to /root/bird on the container disk (32 GB, ~90 s) and
+      verifies it; Makefile reads from there. Pods need a container disk >= 50 GB.
+      Smoke test after the fix: 19/20 kept, 0 timeouts, 1 empty gold.
+- [ ] Full `make data` started 2026-12-14 on the L4 (log: /workspace/logs/data_full.log);
+      record filter counts + holdout size here when it finishes
 
 Not started / unconfirmed (update when true)
-- [ ] Fix the false gold timeouts, then full `make data`; record filter counts + holdout size here
 - [ ] eval.py + base-model dev baseline
 - [ ] LoRA SFT, then holdout eval base vs SFT to pick the GRPO start
 - [ ] train_grpo.py, 20-step smoke test, full overnight run
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: fix the false gold timeouts in the data filter (the smoke test dropped 11/20 queries
-that take < 4 s alone; the first 20 train questions are all on movie_platform, 4.1 GB), then
-the full `make data` in the background. Then eval.py and train_sft.py, both smoke-tested on
+Next up: record the full `make data` counts. Then eval.py and train_sft.py, both smoke-tested on
 the L4, then switch to an H100 in EUR-IS-1 for the overnight SFT run.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
@@ -69,7 +70,9 @@ section or in bench/results/ (small JSON and charts are committed).
   restart, re-run scripts/setup_pod.sh (fast; restores ~/.bashrc, uv, tmux).
 - Training/vLLM env: source /workspace/.venv-train/bin/activate
 - SGLang env: source /workspace/.venv-sglang/bin/activate (never mix the two)
-- Model: /workspace/models/qwen3-4b   Data: /workspace/data/bird/
+- Model: /workspace/models/qwen3-4b   Data: /workspace/data/bird/ (master copy)
+- SQL always runs on the local copy /root/bird (made by setup_pod.sh; wiped with the pod).
+  Never point execution at the network volume: its cold reads turn fast queries into timeouts.
 - Processed data: /workspace/data/processed/ (train.jsonl, train_holdout.jsonl, dev.jsonl)
 - Outputs: /workspace/ckpt/<run>/   Logs: /workspace/logs/   Results: bench/results/
 - Hugging Face namespace: Lelouch404 (adapter repo: Lelouch404/sql-r1-mini-qwen3-4b).
