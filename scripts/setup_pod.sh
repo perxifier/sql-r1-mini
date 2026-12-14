@@ -5,7 +5,8 @@
 #
 # Before the first run (manual):
 #   1. RunPod: create a 150 GB network volume, then an H100 80GB pod on it, mounted at
-#      /workspace. Add your SSH public key in RunPod settings. Connect VS Code Remote-SSH
+#      /workspace, with a container disk of >= 50 GB (the BIRD databases are copied there,
+#      31 GB). Add your SSH public key in RunPod settings. Connect VS Code Remote-SSH
 #      with the "SSH over exposed TCP" address (the ssh.runpod.io proxy can't do VS Code).
 #   2. On the pod:
 #        cd /workspace && git clone https://github.com/perxifier/sql-r1-mini
@@ -27,14 +28,15 @@ TRAIN_PY=$WS/.venv-train/bin/python
 SGLANG_PY=$WS/.venv-sglang/bin/python
 MODEL_ID=Qwen/Qwen3-4B-Instruct-2507
 MODEL_DIR=$WS/models/qwen3-4b
-BIRD_DIR=$WS/data/bird
+BIRD_DIR=$WS/data/bird            # master copy on the network volume (permanent)
+LOCAL_BIRD=/root/bird             # fast copy on the container disk (wiped with the pod)
 BIRD_URL=https://bird-bench.oss-cn-beijing.aliyuncs.com
 
 step() { echo; echo "=== $* ==="; }
 
 step "system tools"
 missing=""
-for tool in tmux unzip wget; do
+for tool in tmux unzip wget rsync; do
   command -v "$tool" >/dev/null || missing="$missing $tool"
 done
 if [ -n "$missing" ]; then
@@ -83,8 +85,23 @@ step "BIRD dev + train -> $BIRD_DIR (train is several GB; the server is in Beiji
 fetch_bird dev
 fetch_bird train
 
-step "verify: every question's database file exists"
-"$TRAIN_PY" - "$BIRD_DIR" <<'EOF'
+step "BIRD -> $LOCAL_BIRD (local disk copy; data, eval and GRPO read the databases from here)"
+# KNOW THIS: SQLite reads scattered 4 KB pages. On the network volume each cold read is a
+# network round trip, so heavy gold queries (2-4 s on local disk) blew the 5 s timeout and
+# were dropped as "slow". A timeout must measure the query, not the storage, so every
+# SQL execution reads this local copy. rsync skips files that are already there.
+need_kb=$(du -sk "$BIRD_DIR" | cut -f1)
+free_kb=$(df -k --output=avail /root | tail -1)
+if [ ! -d "$LOCAL_BIRD" ] && [ "$free_kb" -lt "$need_kb" ]; then
+  echo "container disk too small: need $((need_kb / 1048576)) GB free under /root," \
+       "have $((free_kb / 1048576)) GB. Create the pod with a bigger container disk (>= 50 GB)."
+  exit 1
+fi
+rsync -a "$BIRD_DIR/" "$LOCAL_BIRD/"
+du -sh "$LOCAL_BIRD"
+
+step "verify: every question's database file exists (local copy)"
+"$TRAIN_PY" - "$LOCAL_BIRD" <<'EOF'
 import json, sys
 from pathlib import Path
 from sqlr1.data import find_split

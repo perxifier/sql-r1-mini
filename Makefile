@@ -1,4 +1,6 @@
-BIRD ?= /workspace/data/bird
+# Local-disk copy made by setup_pod.sh (master copy: /workspace/data/bird). SQL must run on
+# local disk: on the network volume, cold page reads turn fast queries into timeouts.
+BIRD ?= /root/bird
 OUT  ?= /workspace/data/processed
 MODEL ?= /workspace/models/qwen3-4b
 
