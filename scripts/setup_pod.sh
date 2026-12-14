@@ -15,8 +15,8 @@
 #        mkdir -p /workspace/logs && tmux new -s setup
 #        bash /workspace/sql-r1-mini/scripts/setup_pod.sh 2>&1 | tee /workspace/logs/setup_pod.log
 #      Detach with Ctrl-b d. Watch with: tail -f /workspace/logs/setup_pod.log
-#   4. Afterwards, once: `hf auth login` (token is kept under /workspace), and save the
-#      W&B key as shown in scripts/pod_env.sh.
+#   4. Afterwards, once: `hf auth login` with a Write token (kept under /workspace).
+#      Trackio (experiment tracking) uses that same login; no other key is needed.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -119,10 +119,10 @@ if $WS/.venv-train/bin/hf auth whoami >/dev/null 2>&1; then
 else
   echo "HF: not logged in -> hf auth login"
 fi
-if [ -n "${WANDB_API_KEY:-}" ]; then
-  echo "W&B: key set"
+if "$TRAIN_PY" -c "import trackio" 2>/dev/null; then
+  echo "Trackio: installed (uses the HF login above)"
 else
-  echo "W&B: no key -> see scripts/pod_env.sh"
+  echo "Trackio: missing -> uv pip install --python $TRAIN_PY trackio"
 fi
 if git -C "$REPO" config user.email >/dev/null; then
   echo "git: identity set"

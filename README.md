@@ -44,7 +44,7 @@ Serving benchmark charts will go here.
 
 ## Stack
 
-PyTorch · Hugging Face Transformers, TRL, PEFT (LoRA) · vLLM · SGLang · SQLite · FastMCP · Docker · GitHub Actions · Weights & Biases
+PyTorch · Hugging Face Transformers, TRL, PEFT (LoRA) · vLLM · SGLang · SQLite · FastMCP · Docker · GitHub Actions · Trackio
 
 ## Roadmap
 

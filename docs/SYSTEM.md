@@ -143,7 +143,7 @@ comparison. CLAUDE.md says never mix them.
 | **PEFT** | LoRA: freezes the base model and trains small adapter matrices | Clip-on lenses instead of a new camera |
 | **datasets** | Loads our JSONL into the format trainers expect | — |
 | **accelerate** | Device placement, mixed precision (bf16), used inside TRL | — |
-| **wandb** | Logs reward, loss, KL and completion length to a web dashboard | Flight recorder |
+| **trackio** (Hugging Face) | Logs reward, loss, KL and completion length to a dashboard; can be published as an HF Space next to the model. Replaced W&B (account disabled) | Flight recorder |
 | **fastmcp** | Builds the MCP server (Day 3) | — |
 | **pytest / ruff** | Tests and lint, same as CI | — |
 | **sqlr1** (this repo, `pip install -e`) | Our data, execute and reward code, importable everywhere | — |
@@ -347,7 +347,7 @@ two GPUs.
 adapter on the stock public Qwen model, which anyone can load. Serving with
 `--lora-modules`, the Hugging Face upload and the Dockerfile all stay simple.
 
-### What to watch in W&B during GRPO
+### What to watch in Trackio during GRPO
 | Signal | Healthy | Trouble |
 |---|---|---|
 | reward mean | rises, then flattens | flat at ~0 (no signal) or jumps to 1.0 instantly (bug or leak) |

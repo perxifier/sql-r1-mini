@@ -6,7 +6,8 @@ export UV_PYTHON_INSTALL_DIR=/workspace/.uv/python  # venvs point at this interp
 export PATH="$HOME/.local/bin:$PATH"                # where the uv installer puts uv
 
 # Secrets stay out of git. Create once:
-#   echo 'export WANDB_API_KEY=...' > /workspace/.secrets.env && chmod 600 /workspace/.secrets.env
+#   echo 'export SOME_API_KEY=...' > /workspace/.secrets.env && chmod 600 /workspace/.secrets.env
+# (Nothing needs it today: HF keeps its own token under HF_HOME, and Trackio uses that.)
 if [ -f /workspace/.secrets.env ]; then
   source /workspace/.secrets.env
 fi

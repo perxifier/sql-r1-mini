@@ -17,13 +17,17 @@ Done
       timeout (both: a busy machine must not turn a fast query into a dropped/failed one)
 - [x] docs/SYSTEM.md: study guide (compute, envs, Qwen, data, code, training, serving, MCP,
       design decisions). Update it as later stages land.
-- [~] Pod created (185.226.157.224:25030, alias `runpod` in ~/.ssh/config); setup_pod.sh
-      running as of 2026-12-14: envs + Qwen done, BIRD train downloading
+- [x] Pod + 150 GB volume at /workspace; SSH alias `runpod` in ~/.ssh/config (IP/port
+      change with every new pod: update that file)
+- [x] setup_pod.sh completed 2026-12-14 (verify step passed). Versions: torch 2.14.0+cu130,
+      vllm 0.35.0, trl 1.20.0, peft 0.22.0, transformers 5.25.1 (env/train-lock.txt)
+- [x] HF login: write token `runpod-sql-r1`, stored at /workspace/.cache/huggingface/token
+- [x] Switched experiment tracking from W&B to Trackio (see Decisions)
 
 Not started / unconfirmed (update when true)
-- [ ] RunPod H100 + 150 GB volume at /workspace, SSH key added, VS Code Remote-SSH working
-- [ ] Pod envs (.venv-train, .venv-sglang), HF + W&B logins, Qwen weights downloaded
-- [ ] BIRD train + dev downloaded and unzipped (zip inside zip) under /workspace/data/bird
+- [ ] `uv pip install trackio` on the pod (or re-run setup_pod.sh, which now installs it)
+- [ ] Record BIRD counts: `grep -E "questions,|WARN" /workspace/logs/setup_pod.log`
+      (WARN = SGLang install failed; only the Day 2 benchmark needs it)
 - [ ] `make data` smoke test (--limit 20), then full run; record filter counts + holdout size here
 - [ ] eval.py + base-model dev baseline
 - [ ] LoRA SFT, then holdout eval base vs SFT to pick the GRPO start
@@ -31,11 +35,11 @@ Not started / unconfirmed (update when true)
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: create the pod (manual steps at the top of scripts/setup_pod.sh), run that script
-in tmux, record the BIRD counts it prints, then the `make data` smoke test. Then eval.py
-(written on the pod, where vLLM can be smoke-tested).
+Next up: on the next pod session, install trackio, record the BIRD counts, run the
+`make data` smoke test, then the full `make data` in tmux. Then eval.py (written on the pod,
+where vLLM can be smoke-tested).
 
-Results so far (fill in from bench/results/*.json; link W&B runs here)
+Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
 - none yet
 
 ### Sync routine
@@ -45,7 +49,7 @@ section or in bench/results/ (small JSON and charts are committed).
 - Start of every session: `git pull`, then read this Progress section before doing anything.
 - End of every session, and after each finished step: update the checkboxes, "Last updated",
   "Next up" and "Results so far" above, then commit and push. Claude does this without being
-  asked; include any pod-side facts (paths, run names, W&B links, counts) that the other
+  asked; include any pod-side facts (paths, run names, Trackio links, counts) that the other
   machine can't see.
 - Code written on a laptop/desktop (no GPU) is limited to what runs on CPU: data, schema,
   execute, reward, tests, docs, CI. Anything touching the GPU is run on the pod, then
@@ -74,6 +78,9 @@ section or in bench/results/ (small JSON and charts are committed).
 - Sample-row cells are truncated to 40 chars; train examples with prompts > 4096 tokens are
   dropped; vLLM max_model_len=8192.
 - src/sqlr1/reward.py is written by hand by the user. Do not write its body; review it.
+- Experiment tracking is Trackio, not W&B (W&B account disabled after the CoreWeave move,
+  2026-12-14). Trainers use report_to="trackio", project "sql-r1-mini". It uses the HF login,
+  so no extra key. Wherever the playbook says W&B, read Trackio.
 
 ## Rules
 - Long jobs (> 2 min) run in tmux or with nohup, logging to /workspace/logs/<name>.log.
