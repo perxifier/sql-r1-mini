@@ -59,10 +59,11 @@ Not started / unconfirmed (update when true)
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: create an H100 in EUR-IS-1 (container disk >= 50 GB), run setup_pod.sh, then the
-full SFT (`make sft`, log /workspace/logs/sft.log). Then holdout eval of the SFT adapter vs
-base (71.0%; compare per-question flips, the holdout SE is ~2.6 points) to pick the GRPO start.
-Current pod: L4 `6akq16q7boptip` (sql-r1-mini-l4-2, $0.69/hr). `0tlziw93ybv7a3` is EXITED.
+Next up: full SFT is RUNNING (started 2026-12-15 ~10:12 UTC on H100 `tr2hv25ab4sjm8`,
+sql-r1-mini-h100, $4.39/hr; log /workspace/logs/sft.log; Trackio run sft-r32-lr1e-4;
+~5.7 s/step x 445 steps, 20 GB GPU). Adapter -> /workspace/ckpt/sft/final. Then holdout eval
+of the SFT adapter vs base (71.0%; compare per-question flips, the holdout SE is ~2.6 points)
+to pick the GRPO start. L4 pods: `6akq16q7boptip` terminated; `0tlziw93ybv7a3` EXITED.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
 - Base Qwen3-4B-Instruct-2507, greedy, 768 max tokens (commit c428edd, L4, 2026-12-15):
