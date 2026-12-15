@@ -4,6 +4,7 @@
     python -m sqlr1.train_sft --config configs/sft.yaml --smoke   # 20 steps, 80 examples (L4 ok)
 
 Saves the adapter to <output_dir>/final (adapter weights + tokenizer + run_info.json).
+Trackio logs: /workspace/.cache/huggingface/trackio (view: trackio show --project sql-r1-mini)
 Score it with: python -m sqlr1.eval --name sft_holdout --lora <output_dir>/final \
     --data /workspace/data/processed/train_holdout.jsonl
 """
@@ -112,7 +113,7 @@ def main() -> None:
     trainer.train()
 
     final = Path(cfg["output_dir"]) / "final"
-    trainer.save_model(str(final))  # PeftModel: saves only the adapter (~130 MB), not the base
+    trainer.save_model(str(final))  # PeftModel: only the adapter (66M fp32 params, ~265 MB)
     tokenizer.save_pretrained(str(final))
     info = {
         "commit": git_commit(),

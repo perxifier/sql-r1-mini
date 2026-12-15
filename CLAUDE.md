@@ -45,6 +45,13 @@ Done
       torch.compile, FlashInfer JIT build into /root/.cache); generation itself ~10 s.
       KV cache on the L4 at 0.85 mem: 67,584 tokens (~147 KB/token, as predicted).
 
+- [x] train_sft.py + configs/sft.yaml (commit 4a1a37e). Smoke on the L4 (20 steps, batch 1,
+      80 examples): loss 1.08 -> 0.13, eval loss 0.23, ~2 s/step, 15 GB GPU. Trainable params
+      66,060,288 / 4.09B = 1.62%. Adapter 264 MB (fp32) at /workspace/ckpt/sft-smoke/final.
+      vLLM loads it via eval.py --lora (answers become bare ```sql blocks, median 170 chars
+      vs 660 for base). Trackio logs: /workspace/.cache/huggingface/trackio.
+      TRL 1.20 gotchas: max_length defaults to 1024 (we set 4608); no warmup_ratio.
+
 Not started / unconfirmed (update when true)
 - [ ] eval.py + base-model dev baseline
 - [ ] LoRA SFT, then holdout eval base vs SFT to pick the GRPO start
@@ -52,8 +59,9 @@ Not started / unconfirmed (update when true)
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: train_sft.py, smoke-tested on the L4, then switch to an H100 in EUR-IS-1 for the
-SFT run. Then holdout eval of the SFT adapter vs base (71.0%) to pick the GRPO start.
+Next up: create an H100 in EUR-IS-1 (container disk >= 50 GB), run setup_pod.sh, then the
+full SFT (`make sft`, log /workspace/logs/sft.log). Then holdout eval of the SFT adapter vs
+base (71.0%; compare per-question flips, the holdout SE is ~2.6 points) to pick the GRPO start.
 Current pod: L4 `6akq16q7boptip` (sql-r1-mini-l4-2, $0.69/hr). `0tlziw93ybv7a3` is EXITED.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
