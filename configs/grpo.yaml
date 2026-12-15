@@ -1,0 +1,37 @@
+# GRPO from the BASE model with a fresh LoRA adapter (SFT lost on the holdout: CLAUDE.md).
+# python -m sqlr1.train_grpo --config configs/grpo.yaml [--smoke]
+model: /workspace/models/qwen3-4b
+train_data: /workspace/data/processed/train.jsonl   # 7113 prompts; holdout is never trained on
+output_dir: /workspace/ckpt/grpo
+run_name: grpo-r32-g8-lr1e-5
+limit: null
+
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.0         # dropout makes the policy's log-probs noisy between rollout and update
+  target_modules: all-linear
+
+train:                 # passed straight to trl.GRPOConfig
+  # Group: 8 answers per question. Optimizer step = 8 x 8 = 64 completions = 8 questions.
+  num_generations: 8
+  per_device_train_batch_size: 8
+  gradient_accumulation_steps: 8
+  max_completion_length: 1024     # base reasons before the SQL; 768 cut off 0.8% of dev answers
+  temperature: 1.0                # sample, so a group's 8 answers differ
+  beta: 0.001                     # KL to the base model (TRL default 0.0 = no KL)
+  learning_rate: 1.0e-5
+  lr_scheduler_type: constant_with_warmup
+  warmup_steps: 10
+  max_steps: 500                  # ~4000 questions; pick the best checkpoint on the holdout
+  mask_truncated_completions: true  # cut-off answers have no SQL; don't train on them
+  # vLLM shares the H100 with training ("colocate"): 0.3 x 80 GB = 24 GB for weights + KV.
+  use_vllm: true
+  vllm_mode: colocate
+  vllm_gpu_memory_utilization: 0.3
+  vllm_max_model_length: 5120     # 4096 prompt + 1024 completion
+  logging_steps: 1
+  log_completions: true
+  num_completions_to_print: 2
+  save_steps: 50
+  seed: 0

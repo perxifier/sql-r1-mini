@@ -23,7 +23,7 @@ sft:
 	python -m sqlr1.train_sft --config configs/sft.yaml $(ARGS)
 
 grpo:
-	python -m sqlr1.train_grpo --config configs/grpo.yaml
+	python -m sqlr1.train_grpo --config configs/grpo.yaml $(ARGS)
 
 bench:
 	bash bench/run_bench.sh
