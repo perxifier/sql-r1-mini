@@ -2,9 +2,35 @@
 
 from pathlib import Path
 
-from sqlr1.train_grpo import load_config, to_grpo_rows
+from sqlr1.reward import sql_reward
+from sqlr1.train_grpo import load_config, make_parallel_reward, reward_pool, to_grpo_rows
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs" / "grpo.yaml"
+
+
+def _answer(text: str) -> list[dict]:
+    return [{"role": "assistant", "content": text}]
+
+
+def test_parallel_reward_equals_sequential_reward(db_path):
+    gold = "SELECT name FROM schools WHERE city = 'Fresno'"
+    completions = [
+        _answer("```sql\nSELECT name FROM schools WHERE city = 'Fresno'\n```"),  # right
+        _answer("```sql\nSELECT name FROM schools\n```"),                          # runs, wrong
+        _answer("```sql\nSELEC nonsense\n```"),                                    # error
+        _answer("no sql block here"),                                              # no sql
+    ]
+    n = len(completions)
+    sequential = sql_reward(completions, [db_path] * n, [gold] * n)
+    with reward_pool(2) as pool:
+        parallel = make_parallel_reward(pool)(completions, [db_path] * n, [gold] * n)
+    assert parallel == sequential          # same order, same values
+    assert sequential == [1.0, 0.1, 0.0, 0.0]
+
+
+def test_config_uses_a_bounded_reward_pool():
+    workers = load_config(CONFIG)["reward_workers"]
+    assert 0 < workers <= 24               # H100 pod has 34 vCPUs: leave headroom for vLLM
 
 
 def test_config_has_the_decided_settings():

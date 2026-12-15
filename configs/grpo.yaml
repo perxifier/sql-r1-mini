@@ -5,6 +5,9 @@ train_data: /workspace/data/processed/train.jsonl   # 7113 prompts; holdout is n
 output_dir: /workspace/ckpt/grpo
 run_name: grpo-r32-g8-lr1e-5
 limit: null
+# Processes scoring the 64 completions of a step in parallel (0 = sequential sql_reward).
+# Keep well under the pod's vCPUs (H100 pod: 34) so CPU contention can't cause false timeouts.
+reward_workers: 16
 
 lora:
   r: 32
