@@ -35,8 +35,15 @@ Done
       setup_pod.sh now rsyncs BIRD to /root/bird on the container disk (32 GB, ~90 s) and
       verifies it; Makefile reads from there. Pods need a container disk >= 50 GB.
       Smoke test after the fix: 19/20 kept, 0 timeouts, 1 empty gold.
-- [ ] Full `make data` started 2026-12-14 on the L4 (log: /workspace/logs/data_full.log);
-      record filter counts + holdout size here when it finishes
+- [x] Full `make data` (2026-12-14, /workspace/data/processed/data_report.json): 9428 train
+      questions -> 7413 kept = 7113 train + 300 holdout; dev 1534. Dropped: gold error 350,
+      gold timeout 156 (96 more recovered by the solo retry), gold empty 282, prompt > 4096
+      tokens 1227 (13%: wide schemas; revisit only if a DB is badly under-represented).
+- [x] eval.py + tests (commit 5342e18); summarize() written by the user
+- [x] eval.py smoke test on the L4 (20 dev, base model): runs end to end, 14/20 correct,
+      19/20 execute. vLLM startup ~6.5 min on a fresh pod (imports from the network volume,
+      torch.compile, FlashInfer JIT build into /root/.cache); generation itself ~10 s.
+      KV cache on the L4 at 0.85 mem: 67,584 tokens (~147 KB/token, as predicted).
 
 Not started / unconfirmed (update when true)
 - [ ] eval.py + base-model dev baseline
@@ -45,8 +52,9 @@ Not started / unconfirmed (update when true)
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: record the full `make data` counts. Then eval.py and train_sft.py, both smoke-tested on
-the L4, then switch to an H100 in EUR-IS-1 for the overnight SFT run.
+Next up: full base-model eval on dev and on the holdout (L4 is fine). Then
+train_sft.py, smoke-tested on the L4, then switch to an H100 in EUR-IS-1 for the SFT run.
+Current pod: L4 `6akq16q7boptip` (sql-r1-mini-l4-2, $0.69/hr). `0tlziw93ybv7a3` is EXITED.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
 - none yet
