@@ -75,10 +75,9 @@ Not started / unconfirmed (update when true)
 Next up: re-run a short GRPO smoke with reward_workers: 16 (make grpo ARGS=--smoke) and
 check s/step + GPU use. Then decide on the zero-variance groups (options: num_generations 16,
 or drop prompts the base model always solves) before launching the full run with the user's go.
-Pods: none running. H100 `tr2hv25ab4sjm8` TERMINATED 2026-12-15 (all state is on volume
-`h03krd6xdf`). Next session: create a fresh H100 in EUR-IS-1 (container disk >= 50 GB, volume
+Pods: none on the account (2026-12-15: H100 `tr2hv25ab4sjm8`, L4 `0tlziw93ybv7a3` and old
+H100 `b30d9mi13h20te` all terminated). All state is on volume `h03krd6xdf`. Next session: create a fresh H100 in EUR-IS-1 (container disk >= 50 GB, volume
 at /workspace), run scripts/setup_pod.sh, update ~/.ssh/config with the new IP/port.
-L4 `6akq16q7boptip` terminated; `0tlziw93ybv7a3` and old H100 `b30d9mi13h20te` EXITED.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
 - Base Qwen3-4B-Instruct-2507, greedy, 768 max tokens (commit c428edd, L4, 2026-12-15):
