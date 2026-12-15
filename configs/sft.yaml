@@ -1,0 +1,28 @@
+# LoRA SFT on BIRD train (python -m sqlr1.train_sft --config configs/sft.yaml)
+model: /workspace/models/qwen3-4b
+train_data: /workspace/data/processed/train.jsonl          # 7113 examples
+eval_data: /workspace/data/processed/train_holdout.jsonl   # eval LOSS only; accuracy via sqlr1.eval
+output_dir: /workspace/ckpt/sft
+run_name: sft-r32-lr1e-4
+limit: null        # first N train examples (smoke test)
+eval_limit: null   # first N holdout examples for eval loss
+
+lora:
+  r: 32
+  alpha: 64            # alpha / r = 2: the usual scaling for LoRA
+  dropout: 0.05
+  target_modules: all-linear   # q,k,v,o + MLP gate/up/down in all 36 layers
+
+train:                 # passed straight to trl.SFTConfig
+  num_train_epochs: 1  # one pass; the targets are short, so more epochs mostly memorize
+  max_steps: -1
+  learning_rate: 1.0e-4
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4   # effective batch 16 -> ~445 steps for 7113 examples
+  max_length: 4608     # TRL defaults to 1024, which would cut our ~3k-token prompts
+  warmup_steps: 20
+  lr_scheduler_type: cosine
+  logging_steps: 10
+  eval_steps: 100
+  save_steps: 100
+  seed: 0

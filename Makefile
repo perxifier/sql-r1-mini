@@ -20,7 +20,7 @@ eval:
 	python -m sqlr1.eval --model $(MODEL) $(ARGS)
 
 sft:
-	python -m sqlr1.train_sft --config configs/sft.yaml
+	python -m sqlr1.train_sft --config configs/sft.yaml $(ARGS)
 
 grpo:
 	python -m sqlr1.train_grpo --config configs/grpo.yaml

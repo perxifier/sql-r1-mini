@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = []  # core (data/schema/execute/reward) is stdlib-only, so CI stays CPU-light
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=8", "ruff>=0.6", "pyyaml"]  # pyyaml: training configs (configs/*.yaml)
 # GPU env on the pod (scripts/setup_pod.sh). trl[vllm] pins a vLLM that TRL's GRPO supports.
 train = ["trl[vllm]", "peft", "transformers", "datasets", "accelerate", "trackio"]
 serve = ["fastmcp", "openai"]
