@@ -1,0 +1,41 @@
+{
+  "name": "base_dev",
+  "commit": "c428edd",
+  "time": "2026-12-15T09:05:47+00:00",
+  "config": {
+    "model": "/workspace/models/qwen3-4b",
+    "lora": null,
+    "data": "/workspace/data/processed/dev.jsonl",
+    "limit": null,
+    "n": 1534,
+    "temperature": 0.0,
+    "max_tokens": 768,
+    "max_model_len": 8192
+  },
+  "metrics": {
+    "overall": {
+      "n": 1534,
+      "accuracy": 0.6029986962190352,
+      "executes": 0.9530638852672751,
+      "no_sql": 0.007822685788787531
+    },
+    "by_difficulty": {
+      "simple": {
+        "n": 925,
+        "accuracy": 0.6745945945945946
+      },
+      "moderate": {
+        "n": 464,
+        "accuracy": 0.4978448275862069
+      },
+      "challenging": {
+        "n": 145,
+        "accuracy": 0.4827586206896552
+      }
+    }
+  },
+  "seconds": {
+    "generate": 583.2,
+    "score": 170.7
+  }
+}
