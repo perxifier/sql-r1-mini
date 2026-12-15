@@ -7,7 +7,7 @@ expose as an MCP tool. No hard deadline (as of Dec 12): get as far as possible e
 Scope is fixed; propose cuts, not additions.
 
 ## Progress (keep this section current; it is how the laptop, desktop and pod stay in sync)
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 Done
 - [x] Foundation: execute.py, schema.py, data.py, tests, CPU CI (commit 4963136)
@@ -60,14 +60,22 @@ Done
       Results: SFT lost on the holdout, 69.0% vs 71.0%, and on dev). Per the Decisions rule.
 
 Not started / unconfirmed (update when true)
-- [ ] train_grpo.py (from base, fresh adapter), 20-step smoke test, full overnight run
+- [x] train_grpo.py (commit 9568977) + 20-step smoke on the H100 (2026-12-15): runs end to
+      end, adapter saved to /workspace/ckpt/grpo-smoke/final. ~60 s/step, 48 GB GPU, reward
+      0.29-0.80 per step, KL 0 -> 0.002, completions 100-220 tokens, 0 clipped.
+      frac_reward_zero_std 0.63-0.88: most groups of 8 all score the same (no gradient).
+      Bottleneck: sequential SQL reward kept the GPU at 0% for ~37 s of each ~50 s step.
+- [x] Reward process pool (commit f1a2429, reward_workers: 16; container CPU quota 28.9).
+      scripts/check_reward_pool.py on the 300 base holdout completions: 0 mismatches vs
+      sequential, 56.9 s -> 9.1 s (6.2x). Log: /workspace/logs/reward_pool_check.log
+- [ ] Short GRPO smoke WITH the pool (measure s/step), then full run (500 steps)
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: write train_grpo.py starting from BASE with a fresh adapter. The base model reasons
-before answering (median ~425-660 chars), so GRPO completions are longer than SFT's: size
-max_completion_length for that (768 cut off 0.8% of base answers on dev).
-Pods: H100 `tr2hv25ab4sjm8` (sql-r1-mini-h100, $4.39/hr, EUR-IS-1) idle after SFT + evals.
+Next up: re-run a short GRPO smoke with reward_workers: 16 (make grpo ARGS=--smoke) and
+check s/step + GPU use. Then decide on the zero-variance groups (options: num_generations 16,
+or drop prompts the base model always solves) before launching the full run with the user's go.
+Pods: H100 `tr2hv25ab4sjm8` (sql-r1-mini-h100, $4.39/hr, EUR-IS-1), see end-of-session status.
 L4 `6akq16q7boptip` terminated; `0tlziw93ybv7a3` and old H100 `b30d9mi13h20te` EXITED.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
