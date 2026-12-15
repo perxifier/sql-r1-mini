@@ -52,12 +52,20 @@ Not started / unconfirmed (update when true)
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: full base-model eval on dev and on the holdout (L4 is fine). Then
-train_sft.py, smoke-tested on the L4, then switch to an H100 in EUR-IS-1 for the SFT run.
+Next up: train_sft.py, smoke-tested on the L4, then switch to an H100 in EUR-IS-1 for the
+SFT run. Then holdout eval of the SFT adapter vs base (71.0%) to pick the GRPO start.
 Current pod: L4 `6akq16q7boptip` (sql-r1-mini-l4-2, $0.69/hr). `0tlziw93ybv7a3` is EXITED.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
-- none yet
+- Base Qwen3-4B-Instruct-2507, greedy, 768 max tokens (commit c428edd, L4, 2026-12-15):
+  - BIRD dev: 60.3% (925/1534); simple 67.5%, moderate 49.8%, challenging 48.3%;
+    executes 95.3%; no sql 0.8% (all 12 = cut off at 768 tokens while reasoning).
+    Per DB: california_schools 0.48 (lowest) ... superhero 0.82 (highest).
+    bench/results/eval_base_dev.json
+  - Train holdout (300): 71.0%; executes 98.0%. No difficulty labels in BIRD train.
+    Higher than dev because train is filtered (bad/empty gold and long prompts removed) and
+    uses different DBs: compare holdout numbers only with other holdout numbers.
+    bench/results/eval_base_holdout.json
 
 ### Sync routine
 Git is the only channel between machines. Data, model weights and checkpoints live on the
