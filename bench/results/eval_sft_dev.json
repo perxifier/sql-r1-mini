@@ -1,0 +1,41 @@
+{
+  "name": "sft_dev",
+  "commit": "af49575",
+  "time": "2026-12-15T10:57:27+00:00",
+  "config": {
+    "model": "/workspace/models/qwen3-4b",
+    "lora": "/workspace/ckpt/sft/final",
+    "data": "/workspace/data/processed/dev.jsonl",
+    "limit": null,
+    "n": 1534,
+    "temperature": 0.0,
+    "max_tokens": 768,
+    "max_model_len": 8192
+  },
+  "metrics": {
+    "overall": {
+      "n": 1534,
+      "accuracy": 0.5658409387222947,
+      "executes": 0.9322033898305084,
+      "no_sql": 0.001955671447196883
+    },
+    "by_difficulty": {
+      "simple": {
+        "n": 925,
+        "accuracy": 0.654054054054054
+      },
+      "moderate": {
+        "n": 464,
+        "accuracy": 0.44612068965517243
+      },
+      "challenging": {
+        "n": 145,
+        "accuracy": 0.38620689655172413
+      }
+    }
+  },
+  "seconds": {
+    "generate": 188.6,
+    "score": 78.0
+  }
+}

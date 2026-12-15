@@ -51,19 +51,24 @@ Done
       vLLM loads it via eval.py --lora (answers become bare ```sql blocks, median 170 chars
       vs 660 for base). Trackio logs: /workspace/.cache/huggingface/trackio.
       TRL 1.20 gotchas: max_length defaults to 1024 (we set 4608); no warmup_ratio.
+- [x] Base-model baseline (dev + holdout), see Results
+- [x] Full LoRA SFT on the H100 (2026-12-15): 445 steps in 38.5 min (5.2 s/step, 20 GB GPU;
+      batch 4 x accum 4 left room, try batch 8 x accum 2 next time). Train loss 1.41 -> ~0.12;
+      holdout eval loss 0.143 / 0.126 / 0.118 / 0.112 / 0.112 (steps 100-445: no overfitting).
+      Adapter /workspace/ckpt/sft/final (+ checkpoint-300/400/445). Trackio run sft-r32-lr1e-4.
+- [x] GRPO START DECIDED: base model with a fresh LoRA adapter, not the SFT adapter (see
+      Results: SFT lost on the holdout, 69.0% vs 71.0%, and on dev). Per the Decisions rule.
 
 Not started / unconfirmed (update when true)
-- [ ] eval.py + base-model dev baseline
-- [ ] LoRA SFT, then holdout eval base vs SFT to pick the GRPO start
-- [ ] train_grpo.py, 20-step smoke test, full overnight run
+- [ ] train_grpo.py (from base, fresh adapter), 20-step smoke test, full overnight run
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: full SFT is RUNNING (started 2026-12-15 ~10:12 UTC on H100 `tr2hv25ab4sjm8`,
-sql-r1-mini-h100, $4.39/hr; log /workspace/logs/sft.log; Trackio run sft-r32-lr1e-4;
-~5.7 s/step x 445 steps, 20 GB GPU). Adapter -> /workspace/ckpt/sft/final. Then holdout eval
-of the SFT adapter vs base (71.0%; compare per-question flips, the holdout SE is ~2.6 points)
-to pick the GRPO start. L4 pods: `6akq16q7boptip` terminated; `0tlziw93ybv7a3` EXITED.
+Next up: write train_grpo.py starting from BASE with a fresh adapter. The base model reasons
+before answering (median ~425-660 chars), so GRPO completions are longer than SFT's: size
+max_completion_length for that (768 cut off 0.8% of base answers on dev).
+Pods: H100 `tr2hv25ab4sjm8` (sql-r1-mini-h100, $4.39/hr, EUR-IS-1) idle after SFT + evals.
+L4 `6akq16q7boptip` terminated; `0tlziw93ybv7a3` and old H100 `b30d9mi13h20te` EXITED.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
 - Base Qwen3-4B-Instruct-2507, greedy, 768 max tokens (commit c428edd, L4, 2026-12-15):
@@ -75,6 +80,15 @@ Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
     Higher than dev because train is filtered (bad/empty gold and long prompts removed) and
     uses different DBs: compare holdout numbers only with other holdout numbers.
     bench/results/eval_base_holdout.json
+- SFT adapter (answer-only targets, 1 epoch, commit af49575, H100, 2026-12-15):
+  - Train holdout: 69.0% vs base 71.0%; executes 94.3% (base 98.0%); errors 17 vs 6.
+    Per question: 20 wrong->right, 26 right->wrong (sign test p=0.46: a tie at best).
+    bench/results/eval_sft_holdout.json
+  - BIRD dev: 56.6% vs base 60.3%; simple 65.4%, moderate 44.6%, challenging 38.6%.
+    Per question: 125 wrong->right, 182 right->wrong (clearly worse). Losses are largest on
+    harder questions (-5 moderate, -10 challenging): answer-only targets removed the model's
+    reasoning, which the hard questions need. Answers 166 chars median vs 425 for base.
+    bench/results/eval_sft_dev.json
 
 ### Sync routine
 Git is the only channel between machines. Data, model weights and checkpoints live on the
