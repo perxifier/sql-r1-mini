@@ -1,0 +1,69 @@
+# sql-r1-mini: the trained model behind vLLM, and the MCP server in front of it.
+#
+#   SQLR1_DB_DIR=/path/to/dev_databases docker compose up --build
+#
+# Needs: one NVIDIA GPU with >= 16 GB (the NVIDIA Container Toolkit installed), and a folder of
+# SQLite databases (BIRD layout <db_id>/<db_id>.sqlite, or plain *.sqlite files).
+# First start downloads ~8 GB of model weights into the hf-cache volume.
+# Then point an MCP client at http://127.0.0.1:8100/mcp
+name: sql-r1-mini
+
+services:
+  vllm:
+    image: vllm/vllm-openai:v0.35.0          # the vLLM version we trained, evaluated and benchmarked
+    entrypoint: ["vllm", "serve"]
+    # Public base model + our public LoRA adapter, so this runs anywhere without our files.
+    # The adapter is served under the name `sql-r1-mini`; the MCP server asks for that name.
+    command:
+      - Qwen/Qwen3-4B-Instruct-2507
+      - --enable-lora
+      - --lora-modules
+      - sql-r1-mini=Lelouch404/sql-r1-mini-qwen3-4b
+      - --max-lora-rank
+      - "32"
+      - --max-model-len
+      - "8192"
+      - --gpu-memory-utilization
+      - "0.85"
+      - --port
+      - "8000"
+    # Alternative: serve the merged model (no LoRA overhead; what bench/ measured). Replace
+    # `command` with ["/models/sql-r1-mini-merged", "--served-model-name", "sql-r1-mini",
+    # "--max-model-len", "8192", "--gpu-memory-utilization", "0.85"] and mount the folder:
+    #   volumes: ["/workspace/models:/models:ro"]
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    ipc: host                                 # PyTorch workers share memory through /dev/shm
+    ports:
+      - "127.0.0.1:8000:8000"                 # localhost only: no auth on this endpoint
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python3", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 60                             # first start: download + compile, several minutes
+      start_period: 120s
+
+  mcp:
+    build: .
+    environment:
+      SQLR1_DB_DIR: /data/databases
+      SQLR1_LLM_URL: http://vllm:8000/v1      # the service name resolves on compose's network
+      SQLR1_MODEL: sql-r1-mini
+    volumes:
+      - ${SQLR1_DB_DIR:-./data/databases}:/data/databases:ro   # read-only, on top of execute.py's guards
+    ports:
+      - "127.0.0.1:8100:8100"                 # localhost only: the MCP server has no auth
+    depends_on:
+      vllm:
+        condition: service_healthy
+
+volumes:
+  hf-cache:

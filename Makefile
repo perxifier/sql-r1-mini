@@ -4,7 +4,7 @@ BIRD ?= /root/bird
 OUT  ?= /workspace/data/processed
 MODEL ?= /workspace/models/qwen3-4b
 
-.PHONY: data test lint eval sft grpo bench mcp
+.PHONY: data test lint eval sft grpo bench mcp up down
 
 data:
 	python -m sqlr1.data --bird-dir $(BIRD) --out-dir $(OUT) --tokenizer $(MODEL) $(ARGS)
@@ -30,3 +30,10 @@ bench:
 
 mcp:
 	python mcp_server/server.py
+
+# vLLM (GPU) + MCP server. Set SQLR1_DB_DIR to a folder of SQLite databases.
+up:
+	docker compose up --build -d
+
+down:
+	docker compose down

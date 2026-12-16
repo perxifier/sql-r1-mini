@@ -119,9 +119,17 @@ Not started / unconfirmed (update when true)
       SQLR1_LLM_URL (default http://localhost:8000/v1), SQLR1_MODEL. Tests: test_ask.py,
       test_mcp_server.py (in-memory MCP client, fake model); CI installs .[dev,serve].
       NOT yet run against a live vLLM server (needs a GPU pod or Docker).
-- [ ] Dockerfile + compose, README results, demo
+- [x] Dockerfile (MCP server: python:3.12-slim, fastmcp 4.2.10 + openai 3.71.0 pinned,
+      non-root, :8100) + compose.yaml (2026-12-16): vllm/vllm-openai:v0.35.0 serves
+      Qwen/Qwen3-4B-Instruct-2507 + the HF adapter as `sql-r1-mini` (LoRA; merged model is a
+      commented alternative); mcp service waits for vLLM health. DBs mounted read-only from
+      $SQLR1_DB_DIR; ports bound to 127.0.0.1. `make up` / `make down`.
+      `docker compose config` valid; image NOT yet built (Docker Desktop was not running),
+      full stack NOT yet run (needs an NVIDIA GPU host).
+- [ ] README results, demo
 
-Next up (CPU only, laptop): Dockerfile + compose (vLLM + MCP server), README results, demo. No GPU work left.
+Next up: build the MCP image locally (start Docker Desktop), README results, then the demo
+(full compose stack on a GPU pod or GPU machine). No GPU work left.
 Pods: none on the account. H100 `nzitmlz7dsmmf9` TERMINATED 2026-12-16 after all GPU work.
 All state on volume `h03krd6xdf` (EUR-IS-1, 150 GB): ckpts /workspace/ckpt/grpo/,
 merged model /workspace/models/sql-r1-mini-merged, eval preds /workspace/eval/, logs.
