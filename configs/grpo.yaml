@@ -1,7 +1,9 @@
 # GRPO from the BASE model with a fresh LoRA adapter (SFT lost on the holdout: CLAUDE.md).
 # python -m sqlr1.train_grpo --config configs/grpo.yaml [--smoke]
 model: /workspace/models/qwen3-4b
-train_data: /workspace/data/processed/train.jsonl   # 7113 prompts; holdout is never trained on
+# 1156 of 7113 train questions: the base model got 1-7 of 8 sampled answers right
+# (rollout_filter.py, bench/results/grpo_filter.json). Holdout is never trained on.
+train_data: /workspace/data/processed/train_grpo.jsonl
 output_dir: /workspace/ckpt/grpo
 run_name: grpo-r32-g8-lr1e-5
 limit: null
@@ -26,7 +28,7 @@ train:                 # passed straight to trl.GRPOConfig
   learning_rate: 1.0e-5
   lr_scheduler_type: constant_with_warmup
   warmup_steps: 10
-  max_steps: 500                  # ~4000 questions; pick the best checkpoint on the holdout
+  max_steps: 290                  # 1156 questions / 8 per step = 145 steps/epoch -> 2 epochs
   mask_truncated_completions: true  # cut-off answers have no SQL; don't train on them
   # vLLM shares the H100 with training ("colocate"): 0.3 x 80 GB = 24 GB for weights + KV.
   use_vllm: true
