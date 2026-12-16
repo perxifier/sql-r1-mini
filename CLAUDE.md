@@ -69,6 +69,11 @@ Not started / unconfirmed (update when true)
       scripts/check_reward_pool.py on the 300 base holdout completions: 0 mismatches vs
       sequential, 56.9 s -> 9.1 s (6.2x). Log: /workspace/logs/reward_pool_check.log
 - [ ] Short GRPO smoke WITH the pool (measure s/step), then full run (500 steps)
+- [ ] Prompt filter (DECIDED 2026-12-16, instead of num_generations 16): rollout_filter.py
+      samples 8 base answers per train question (temp 1.0, 1024 tokens), keeps questions with
+      mixed results -> /workspace/data/processed/train_grpo.jsonl; grpo.yaml then trains on it.
+      keep_prompt() is the user's to write. Rollouts: /workspace/data/processed/rollouts_base.jsonl,
+      log /workspace/logs/rollout_filter.log
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
