@@ -23,6 +23,8 @@ class ExecResult:
     rows: tuple[tuple, ...] | None  # None when the query failed
     error: str | None  # None when the query succeeded
     elapsed_s: float
+    columns: tuple[str, ...] | None = None  # result column names (None on failure)
+    truncated: bool = False  # True when max_rows cut the result short
 
     @property
     def ok(self) -> bool:
@@ -48,9 +50,15 @@ def connect_readonly(db_path: str | Path) -> sqlite3.Connection:
 
 
 def execute_sql(
-    db_path: str | Path, sql: str, timeout_s: float = DEFAULT_TIMEOUT_S
+    db_path: str | Path, sql: str, timeout_s: float = DEFAULT_TIMEOUT_S,
+    max_rows: int | None = None,
 ) -> ExecResult:
-    """Run one SQL statement read-only. Returns rows or an error string; never raises."""
+    """Run one SQL statement read-only. Returns rows or an error string; never raises.
+
+    max_rows=None (rewards, eval) fetches everything: set equality needs every row.
+    An interactive caller sets it so a huge SELECT can't fill memory; `truncated` says
+    whether more rows existed.
+    """
     start = time.monotonic()
     deadline = start + timeout_s
     try:
@@ -62,8 +70,16 @@ def execute_sql(
     # running statement with "interrupted". It also fires during fetchall().
     conn.set_progress_handler(lambda: int(time.monotonic() > deadline), _PROGRESS_EVERY_N_OPS)
     try:
-        rows = tuple(tuple(r) for r in conn.execute(sql).fetchall())
-        return ExecResult(rows, None, time.monotonic() - start)
+        cursor = conn.execute(sql)
+        columns = tuple(d[0] for d in cursor.description or ())
+        if max_rows is None:
+            fetched, truncated = cursor.fetchall(), False
+        else:
+            fetched = cursor.fetchmany(max_rows + 1)  # one extra row tells us if there's more
+            truncated = len(fetched) > max_rows
+            fetched = fetched[:max_rows]
+        rows = tuple(tuple(r) for r in fetched)
+        return ExecResult(rows, None, time.monotonic() - start, columns, truncated)
     except Exception as e:  # sqlite3.Error, plus Warning for multi-statement input
         elapsed = time.monotonic() - start
         msg = "timeout" if time.monotonic() > deadline else f"{type(e).__name__}: {e}"

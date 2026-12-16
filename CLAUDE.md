@@ -112,10 +112,16 @@ Not started / unconfirmed (update when true)
 - [x] Charts (bench/make_charts.py -> bench/charts/*.png, `pip install -e .[charts]`):
       dev_accuracy, dev_flips, holdout_checkpoints, prompt_filter, grpo_training, serving.
       Inputs all in bench/results (incl. grpo_train_summary.json, flips_vs_base.json).
-- [ ] MCP server, Dockerfile + compose, README results, demo
+- [x] MCP server (2026-12-16): mcp_server/server.py (FastMCP 4, stdio or --http) exposes
+      list_databases + ask_database; logic in src/sqlr1/ask.py (training prompt, last ```sql
+      block, read-only executor, max 50 rows, errors returned as data). execute_sql gained
+      columns + max_rows (defaults unchanged for reward/eval). Env: SQLR1_DB_DIR,
+      SQLR1_LLM_URL (default http://localhost:8000/v1), SQLR1_MODEL. Tests: test_ask.py,
+      test_mcp_server.py (in-memory MCP client, fake model); CI installs .[dev,serve].
+      NOT yet run against a live vLLM server (needs a GPU pod or Docker).
+- [ ] Dockerfile + compose, README results, demo
 
-Next up (CPU only, laptop): charts from bench/results, MCP server, Dockerfile + compose,
-README results, demo. No GPU work left.
+Next up (CPU only, laptop): Dockerfile + compose (vLLM + MCP server), README results, demo. No GPU work left.
 Pods: none on the account. H100 `nzitmlz7dsmmf9` TERMINATED 2026-12-16 after all GPU work.
 All state on volume `h03krd6xdf` (EUR-IS-1, 150 GB): ckpts /workspace/ckpt/grpo/,
 merged model /workspace/models/sql-r1-mini-merged, eval preds /workspace/eval/, logs.
