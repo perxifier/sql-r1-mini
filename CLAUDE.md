@@ -70,7 +70,12 @@ Not started / unconfirmed (update when true)
       sequential, 56.9 s -> 9.1 s (6.2x). Log: /workspace/logs/reward_pool_check.log
 - [x] GRPO smoke WITH the pool (2026-12-16, H100 nzitmlz7dsmmf9): 20/20 steps, 36 s/step
       (was ~60 s). Full 500 steps ~5 h (~$22).
-- [ ] Full GRPO run (500 steps) on the filtered prompts
+- [ ] Full GRPO run LAUNCHED 2026-12-16 03:23 UTC on H100 nzitmlz7dsmmf9 (commit c549fbb):
+      290 steps = 2 epochs of the 1156 filtered questions, ~47 s/step -> ~3.8 h, ETA ~07:15 UTC.
+      Log /workspace/logs/grpo.log, ckpts /workspace/ckpt/grpo/checkpoint-{50..250} + final,
+      Trackio run grpo-r32-g8-lr1e-5. Step 1: reward 0.60, frac_reward_zero_std 0.125 (smoke
+      on unfiltered data: 0.63-0.88), 201 tokens mean, 0 clipped.
+      Then: eval every checkpoint on the holdout, pick the best, run it once on dev.
 - [ ] Prompt filter (DECIDED 2026-12-16, instead of num_generations 16): rollout_filter.py
       samples 8 base answers per train question (temp 1.0, 1024 tokens), keeps questions with
       mixed results -> /workspace/data/processed/train_grpo.jsonl; grpo.yaml then trains on it.
