@@ -1,0 +1,109 @@
+{
+  "engine": "vllm",
+  "engine_version": "0.35.0",
+  "commit": "0decf95",
+  "time": "2026-12-16T10:04:17+00:00",
+  "config": {
+    "n": 256,
+    "concurrency": [
+      1,
+      8,
+      32,
+      64
+    ],
+    "max_tokens": 1024,
+    "temperature": 0.0,
+    "data": "/workspace/data/processed/dev.jsonl"
+  },
+  "model": "/workspace/models/sql-r1-mini-merged",
+  "levels": {
+    "1": {
+      "n": 256,
+      "errors": 0,
+      "wall_s": 356.68,
+      "requests_per_s": 0.72,
+      "output_tokens_per_s": 228.6,
+      "mean_output_tokens": 318.5,
+      "ttft_ms": {
+        "p50": 25.8,
+        "p95": 31.8
+      },
+      "tpot_ms": {
+        "p50": 4.4,
+        "p95": 4.5
+      },
+      "latency_ms": {
+        "p50": 1172.0,
+        "p95": 3166.6,
+        "mean": 1393.2
+      }
+    },
+    "8": {
+      "n": 256,
+      "errors": 0,
+      "wall_s": 51.35,
+      "requests_per_s": 4.99,
+      "output_tokens_per_s": 1573.7,
+      "mean_output_tokens": 315.6,
+      "ttft_ms": {
+        "p50": 25.5,
+        "p95": 33.7
+      },
+      "tpot_ms": {
+        "p50": 4.8,
+        "p95": 4.9
+      },
+      "latency_ms": {
+        "p50": 1309.2,
+        "p95": 3140.1,
+        "mean": 1507.2
+      }
+    },
+    "32": {
+      "n": 256,
+      "errors": 0,
+      "wall_s": 17.81,
+      "requests_per_s": 14.37,
+      "output_tokens_per_s": 4486.7,
+      "mean_output_tokens": 312.2,
+      "ttft_ms": {
+        "p50": 35.4,
+        "p95": 126.6
+      },
+      "tpot_ms": {
+        "p50": 6.1,
+        "p95": 6.9
+      },
+      "latency_ms": {
+        "p50": 1727.9,
+        "p95": 4179.0,
+        "mean": 1966.7
+      }
+    },
+    "64": {
+      "n": 256,
+      "errors": 0,
+      "wall_s": 14.3,
+      "requests_per_s": 17.9,
+      "output_tokens_per_s": 5728.5,
+      "mean_output_tokens": 320.1,
+      "ttft_ms": {
+        "p50": 49.7,
+        "p95": 229.6
+      },
+      "tpot_ms": {
+        "p50": 8.3,
+        "p95": 9.2
+      },
+      "latency_ms": {
+        "p50": 2269.6,
+        "p95": 5310.3,
+        "mean": 2614.7
+      }
+    }
+  },
+  "quality_at_max_concurrency": {
+    "n": 256,
+    "accuracy": 0.5273
+  }
+}

@@ -95,11 +95,21 @@ Not started / unconfirmed (update when true)
       default) a 0.1-vs-0.0 group gets the same +-1 advantages as a correctness group).
       Smoke (20 questions): 6 had 0/8, 10 had 8/8, only 4 kept; 0 truncated.
       Rollouts: /workspace/data/processed/rollouts_base.jsonl, log /workspace/logs/rollout_filter.log
-- [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
+- [x] Merge: checkpoint-250 -> /workspace/models/sql-r1-mini-merged (8.0 GB bf16, src/sqlr1/merge.py)
+- [x] Serving benchmark (2026-12-16, commit 0decf95, H100, bench/run_bench.sh): merged model,
+      256 dev prompts, greedy, 1024 max tokens, 0.85 GPU mem, both engines 0 errors.
+      vLLM 0.35.0 vs SGLang 1.0.0 (output tok/s | p50 latency):
+        c=1  229 | 1.17 s   vs 236 | 1.11 s    (TPOT 4.4 vs 4.2 ms: SGLang slightly faster)
+        c=8  1574 | 1.31 s  vs 1483 | 1.40 s
+        c=32 4487 | 1.73 s  vs 3382 | 2.19 s   (vLLM +33%)
+        c=64 5729 | 2.27 s  vs 5358 | 2.75 s   (vLLM +7%)
+      Quality at c=64: 52.7% vs 53.9% on those 256 (3 questions apart: noise).
+      bench/results/serve_vllm.json, serve_sglang.json. Logs /workspace/logs/serve_*.log
+- [ ] Charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: merge checkpoint-250 into the base weights, then the vLLM vs SGLang serving
-benchmark (GPU), then HF push of the adapter, charts, MCP server, Docker, README.
+Next up: HF push of the checkpoint-250 adapter (files are on the pod volume), then CPU-only
+work: charts, MCP server, Docker, README. No GPU work left.
 Pods: H100 `nzitmlz7dsmmf9` (sql-r1-mini-h100, $4.39/hr, EUR-IS-1, 26 vCPU, CPU quota 22.1),
 created 2026-12-16, setup_pod.sh passed. Older pods all terminated. All state on volume
 `h03krd6xdf`. Reward pool re-checked on this pod: 16 workers 0 mismatches 7.2x, 12 workers
