@@ -15,6 +15,7 @@ dev = ["pytest>=8", "ruff>=0.6", "pyyaml"]  # pyyaml: training configs (configs/
 train = ["trl[vllm]", "peft", "transformers", "datasets", "accelerate", "trackio"]
 serve = ["fastmcp", "openai"]
 charts = ["matplotlib>=3.8"]  # bench/make_charts.py (laptop only)
+ood = ["pyarrow>=15"]  # scripts/eval_gretel.py (Gretel parquet)
 
 [tool.setuptools.packages.find]
 where = ["src"]
