@@ -105,16 +105,19 @@ Not started / unconfirmed (update when true)
         c=64 5729 | 2.27 s  vs 5358 | 2.75 s   (vLLM +7%)
       Quality at c=64: 52.7% vs 53.9% on those 256 (3 questions apart: noise).
       bench/results/serve_vllm.json, serve_sglang.json. Logs /workspace/logs/serve_*.log
-- [ ] Charts, HF push
+- [x] HF push (2026-12-16): checkpoint-250 adapter + model card (docs/model_card.md) ->
+      https://huggingface.co/Lelouch404/sql-r1-mini-qwen3-4b (public, commit 0113b87d).
+      Verified by read-back: adapter 264,308,896 bytes, base_model_name_or_path rewritten to
+      Qwen/Qwen3-4B-Instruct-2507 (scripts/push_hf.py). Optimizer state not uploaded.
+- [ ] Charts
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: HF push of the checkpoint-250 adapter (files are on the pod volume), then CPU-only
-work: charts, MCP server, Docker, README. No GPU work left.
-Pods: H100 `nzitmlz7dsmmf9` (sql-r1-mini-h100, $4.39/hr, EUR-IS-1, 26 vCPU, CPU quota 22.1),
-created 2026-12-16, setup_pod.sh passed. Older pods all terminated. All state on volume
-`h03krd6xdf`. Reward pool re-checked on this pod: 16 workers 0 mismatches 7.2x, 12 workers
-0 mismatches 6.3x (/workspace/logs/reward_pool_check_h100b.log). GRPO smoke with the pool:
-/workspace/logs/grpo_smoke_pool.log.
+Next up (CPU only, laptop): charts from bench/results, MCP server, Dockerfile + compose,
+README results, demo. No GPU work left.
+Pods: none on the account. H100 `nzitmlz7dsmmf9` TERMINATED 2026-12-16 after all GPU work.
+All state on volume `h03krd6xdf` (EUR-IS-1, 150 GB): ckpts /workspace/ckpt/grpo/,
+merged model /workspace/models/sql-r1-mini-merged, eval preds /workspace/eval/, logs.
+A new pod (EUR-IS-1, container disk >= 50 GB) + scripts/setup_pod.sh restores everything.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
 - Base Qwen3-4B-Instruct-2507, greedy, 768 max tokens (commit c428edd, L4, 2026-12-15):
