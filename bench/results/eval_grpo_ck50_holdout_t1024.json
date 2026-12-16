@@ -1,0 +1,41 @@
+{
+  "name": "grpo_ck50_holdout_t1024",
+  "commit": "d1cf0bc",
+  "time": "2026-12-16T08:24:55+00:00",
+  "config": {
+    "model": "/workspace/models/qwen3-4b",
+    "lora": "/workspace/ckpt/grpo/checkpoint-50",
+    "data": "/workspace/data/processed/train_holdout.jsonl",
+    "limit": null,
+    "n": 300,
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "max_model_len": 8192
+  },
+  "metrics": {
+    "overall": {
+      "n": 300,
+      "accuracy": 0.7333333333333333,
+      "executes": 0.9666666666666667,
+      "no_sql": 0.010000000000000009
+    },
+    "by_difficulty": {
+      "simple": {
+        "n": 0,
+        "accuracy": null
+      },
+      "moderate": {
+        "n": 0,
+        "accuracy": null
+      },
+      "challenging": {
+        "n": 0,
+        "accuracy": null
+      }
+    }
+  },
+  "seconds": {
+    "generate": 265.5,
+    "score": 53.1
+  }
+}
