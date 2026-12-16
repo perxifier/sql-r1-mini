@@ -1,0 +1,11 @@
+{
+  "source": "scripts/compare_preds.py on /workspace/eval/*_preds.jsonl; gained = base wrong, model right; lost = base right, model wrong; p = two-sided exact sign test",
+  "rows": [
+    {"label": "SFT, dev (768 tokens)",       "model": "sft",        "split": "dev",     "gained": 125, "lost": 182, "p": 0.0014},
+    {"label": "GRPO ck250, dev",             "model": "grpo_ck250", "split": "dev",     "gained": 105, "lost": 73,  "p": 0.0199},
+    {"label": "GRPO ck250, dev: simple",     "model": "grpo_ck250", "split": "dev",     "gained": 54,  "lost": 39,  "p": 0.1462},
+    {"label": "GRPO ck250, dev: moderate",   "model": "grpo_ck250", "split": "dev",     "gained": 42,  "lost": 27,  "p": 0.0912},
+    {"label": "GRPO ck250, dev: challenging","model": "grpo_ck250", "split": "dev",     "gained": 9,   "lost": 7,   "p": 0.8036},
+    {"label": "Base vs base (768 vs 1024)",  "model": "base",       "split": "dev",     "gained": 25,  "lost": 20,  "p": 0.5515}
+  ]
+}

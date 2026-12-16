@@ -109,7 +109,9 @@ Not started / unconfirmed (update when true)
       https://huggingface.co/Lelouch404/sql-r1-mini-qwen3-4b (public, commit 0113b87d).
       Verified by read-back: adapter 264,308,896 bytes, base_model_name_or_path rewritten to
       Qwen/Qwen3-4B-Instruct-2507 (scripts/push_hf.py). Optimizer state not uploaded.
-- [ ] Charts
+- [x] Charts (bench/make_charts.py -> bench/charts/*.png, `pip install -e .[charts]`):
+      dev_accuracy, dev_flips, holdout_checkpoints, prompt_filter, grpo_training, serving.
+      Inputs all in bench/results (incl. grpo_train_summary.json, flips_vs_base.json).
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
 Next up (CPU only, laptop): charts from bench/results, MCP server, Dockerfile + compose,

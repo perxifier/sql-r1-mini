@@ -14,6 +14,7 @@ dev = ["pytest>=8", "ruff>=0.6", "pyyaml"]  # pyyaml: training configs (configs/
 # GPU env on the pod (scripts/setup_pod.sh). trl[vllm] pins a vLLM that TRL's GRPO supports.
 train = ["trl[vllm]", "peft", "transformers", "datasets", "accelerate", "trackio"]
 serve = ["fastmcp", "openai"]
+charts = ["matplotlib>=3.8"]  # bench/make_charts.py (laptop only)
 
 [tool.setuptools.packages.find]
 where = ["src"]

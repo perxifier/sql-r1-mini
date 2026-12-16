@@ -1,0 +1,12 @@
+{
+  "source": "/workspace/logs/grpo.log (run grpo-r32-g8-lr1e-5, commit c549fbb), means over step windows",
+  "windows": [
+    {"steps": [1, 50],    "reward": 0.6303, "frac_reward_zero_std": 0.3075, "kl": 0.0076, "mean_length": 241.6, "clipped_ratio": 0.0103},
+    {"steps": [51, 100],  "reward": 0.6638, "frac_reward_zero_std": 0.3400, "kl": 0.0178, "mean_length": 262.2, "clipped_ratio": 0.0153},
+    {"steps": [101, 145], "reward": 0.6551, "frac_reward_zero_std": 0.3583, "kl": 0.0355, "mean_length": 271.1, "clipped_ratio": 0.0118},
+    {"steps": [146, 200], "reward": 0.6876, "frac_reward_zero_std": 0.3909, "kl": 0.1243, "mean_length": 286.5, "clipped_ratio": 0.0153},
+    {"steps": [201, 250], "reward": 0.7174, "frac_reward_zero_std": 0.4325, "kl": 0.1618, "mean_length": 290.3, "clipped_ratio": 0.0222},
+    {"steps": [251, 290], "reward": 0.6899, "frac_reward_zero_std": 0.4188, "kl": 0.0845, "mean_length": 288.4, "clipped_ratio": 0.0227}
+  ],
+  "epoch_mean_reward": {"1": 0.6496, "2": 0.6985}
+}
