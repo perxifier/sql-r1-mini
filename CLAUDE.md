@@ -151,9 +151,16 @@ Not started / unconfirmed (update when true)
       data/gretel/preds.jsonl. READ WITH CAUTION: (1) 4-bit base, and the BIRD gain was never
       measured on 4-bit, so "does not transfer" and "4-bit erases it" are confounded;
       (2) Gretel gold is often ambiguous about columns (strict set match undercounts both).
+- [ ] DEFERRED until the user says go (2026-12-16): does the GRPO gain survive 4-bit?
+      scripts/eval_bird_4bit.py (commit aa35b02), base vs sql-r1-mini on BIRD dev through the
+      2060 stack. Smoke (20): base 12/20, GRPO 11/20; 1,123/1,534 dev questions fit 4096 tokens.
+      Run ALL that fit (--n 2000), not 300: bf16 flips were 11.6% of questions, so 300 gives
+      ~35 flips (p ~0.3 even if the gain survives) vs ~130 for 1,123 (p ~0.04). ~9-10 h, KV-bound
+      (2-3 BIRD prompts fit at once in 5,440 tokens). Command (stack up with the BIRD DB dir):
+        nohup .venv/Scripts/python.exe -u scripts/eval_bird_4bit.py --n 2000 > data/bird/eval_bird_4bit.log 2>&1 &
 
 Next up: record the demo (docs/DEMO.md; stack runs locally with `make up-small`). Gretel OOD check
-done (tie); open question: does the GRPO gain survive 4-bit at all (BIRD subset on the 2060). C: drive on the desktop is nearly full (3.6 GB free).
+done (tie); open question: does the GRPO gain survive 4-bit (deferred full run, see above). C: drive on the desktop is nearly full (3.6 GB free).
 Pods: none on the account. H100 `nzitmlz7dsmmf9` TERMINATED 2026-12-16 after all GPU work.
 All state on volume `h03krd6xdf` (EUR-IS-1, 150 GB): ckpts /workspace/ckpt/grpo/,
 merged model /workspace/models/sql-r1-mini-merged, eval preds /workspace/eval/, logs.
