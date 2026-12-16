@@ -81,12 +81,13 @@ Not started / unconfirmed (update when true)
       ck250 74.0% (17/8, p=0.11), ck290 73.3% (13/6) vs base 71.0%. Every no-SQL answer was
       cut off at exactly 768 tokens (GRPO answers are longer: median 740-830 chars vs 425),
       so the 768 cap penalised checkpoints unevenly (ck150: 7 cut off; base: 1).
-- [ ] DECIDED 2026-12-16: eval at max_tokens 1024 (= GRPO max_completion_length) from now on.
-      Re-running base + all checkpoints on the holdout at 1024 (*_holdout_t1024), log
-      /workspace/logs/eval_holdout_t1024.log. Pick rule: best holdout accuracy, tie -> earlier
-      checkpoint. Then base AND the pick on dev at 1024 (base 60.3% at 768 stays on record).
-      Compare with scripts/compare_preds.py (per-question flips + exact sign test).
-- [ ] Prompt filter (DECIDED 2026-12-16, instead of num_generations 16): rollout_filter.py
+- [x] DECIDED 2026-12-16: eval at max_tokens 1024 (= GRPO max_completion_length) from now on.
+      Holdout at 1024: base 70.3%; ck50 73.3, ck100 72.3, ck150 72.7, ck200 73.3, ck250 74.7
+      (21 gained/8 lost, p=0.024), ck290 73.3. Base moved 71.0 -> 70.3 between runs (2/4 flips):
+      vLLM greedy is not bit-exact, so ~1 point is run-to-run noise.
+- [x] FINAL PICK: checkpoint-250 (/workspace/ckpt/grpo/checkpoint-250), by the pre-set rule.
+      Dev measured once, at 1024: 62.7% vs base 60.6% (see Results).
+- [x] Prompt filter (DECIDED 2026-12-16, instead of num_generations 16): rollout_filter.py
       samples 8 base answers per train question (temp 1.0, 1024 tokens), keeps questions with
       mixed results -> /workspace/data/processed/train_grpo.jsonl; grpo.yaml then trains on it.
       keep_prompt() written by the user: keep iff 1-7 of 8 answers are CORRECT (questions with
@@ -97,9 +98,8 @@ Not started / unconfirmed (update when true)
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
-Next up: re-run a short GRPO smoke with reward_workers: 16 (make grpo ARGS=--smoke) and
-check s/step + GPU use. Then decide on the zero-variance groups (options: num_generations 16,
-or drop prompts the base model always solves) before launching the full run with the user's go.
+Next up: merge checkpoint-250 into the base weights, then the vLLM vs SGLang serving
+benchmark (GPU), then HF push of the adapter, charts, MCP server, Docker, README.
 Pods: H100 `nzitmlz7dsmmf9` (sql-r1-mini-h100, $4.39/hr, EUR-IS-1, 26 vCPU, CPU quota 22.1),
 created 2026-12-16, setup_pod.sh passed. Older pods all terminated. All state on volume
 `h03krd6xdf`. Reward pool re-checked on this pod: 16 workers 0 mismatches 7.2x, 12 workers
@@ -125,6 +125,16 @@ Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
     harder questions (-5 moderate, -10 challenging): answer-only targets removed the model's
     reasoning, which the hard questions need. Answers 166 chars median vs 425 for base.
     bench/results/eval_sft_dev.json
+- GRPO checkpoint-250 (base + fresh LoRA, 250 steps on 1156 filtered questions, 2026-12-16),
+  greedy, 1024 max tokens, H100. HEADLINE RESULT:
+  - BIRD dev: 62.7% vs base 60.6% at the same settings (+2.1); per question 105 wrong->right,
+    73 right->wrong, sign test p=0.020 (one pre-registered comparison: pick was made on the
+    holdout). vs base at 768 (60.3%): +2.4. Executes 97.1% vs 95.4%; SQL errors 44 vs 71.
+    simple 69.5 vs 67.9 (54/39), moderate 53.2 vs 50.0 (42/27), challenging 49.7 vs 48.3 (9/7).
+    9 of 11 DBs up or flat: financial +7.5, superhero +5.4, formula_1 +4.0; toxicology -1.4,
+    california_schools -1.1. No SQL 13 vs 3 (longer reasoning; median 805 vs 564 chars).
+    bench/results/eval_grpo_ck250_dev_t1024.json, eval_base_dev_t1024.json
+  - Holdout: 74.7% vs base 70.3% (21/8, p=0.024 before correcting for 6 checkpoints).
 
 ### Sync routine
 Git is the only channel between machines. Data, model weights and checkpoints live on the
