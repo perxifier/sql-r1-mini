@@ -1,0 +1,87 @@
+{
+  "name": "gretel_ood",
+  "commit": "12c8878",
+  "time": "2026-12-16T21:29:02+00:00",
+  "config": {
+    "data": "data/gretel/test.parquet",
+    "db_dir": "data/gretel/dbs",
+    "n": 400,
+    "limit": null,
+    "url": "http://localhost:8000/v1",
+    "base_model": "/models/qwen3-4b-instruct-2507-gptq-int4",
+    "grpo_model": "sql-r1-mini",
+    "setup": "4-bit GPTQ base (vllm/Qwen3-4B-Instruct-2507-GPTQ-Int4) + LoRA, vLLM 0.35, RTX 2060 6 GB",
+    "max_tokens": 1024,
+    "workers": 4,
+    "usable_rows": 3184,
+    "sampling": "stratified by sql_complexity: floor 25 per group, rest proportional to group size (not a plain proportional sample)"
+  },
+  "n": 399,
+  "base": {
+    "overall": 0.5789,
+    "aggregation": {
+      "n": 78,
+      "accuracy": 0.4359
+    },
+    "basic SQL": {
+      "n": 143,
+      "accuracy": 0.7902
+    },
+    "multiple_joins": {
+      "n": 29,
+      "accuracy": 0.5172
+    },
+    "set operations": {
+      "n": 26,
+      "accuracy": 0.4231
+    },
+    "single join": {
+      "n": 55,
+      "accuracy": 0.6727
+    },
+    "subqueries": {
+      "n": 35,
+      "accuracy": 0.4571
+    },
+    "window functions": {
+      "n": 33,
+      "accuracy": 0.1515
+    }
+  },
+  "grpo": {
+    "overall": 0.5789,
+    "aggregation": {
+      "n": 78,
+      "accuracy": 0.4615
+    },
+    "basic SQL": {
+      "n": 143,
+      "accuracy": 0.7832
+    },
+    "multiple_joins": {
+      "n": 29,
+      "accuracy": 0.5517
+    },
+    "set operations": {
+      "n": 26,
+      "accuracy": 0.4231
+    },
+    "single join": {
+      "n": 55,
+      "accuracy": 0.6364
+    },
+    "subqueries": {
+      "n": 35,
+      "accuracy": 0.4571
+    },
+    "window functions": {
+      "n": 33,
+      "accuracy": 0.1515
+    }
+  },
+  "flips": {
+    "gained": 20,
+    "lost": 20,
+    "p": 1.0
+  }
+}

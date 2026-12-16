@@ -144,16 +144,16 @@ Not started / unconfirmed (update when true)
       questions through MCP (4-bit): 4/10 match gold (n too small to judge 4-bit accuracy),
       13-24 s each. Script with checked questions: docs/DEMO.md.
 - [ ] Record the demo (follow docs/DEMO.md)
-- [ ] DEFERRED (user, 2026-12-16): out-of-distribution check on gretelai/synthetic_text_to_sql,
-      only after everything else is done and working. Test split 5,851 rows (Apache-2.0); each
-      row carries CREATE TABLE + INSERTs, so it is execution-scoreable. In SQLite: 3,184 usable,
-      1,035 gold fail (MySQL syntax), 835 empty/NULL gold, 630 non-SELECT, 167 context fails.
-      Plan: scripts/eval_gretel.py, fixed 400-row stratified sample, base vs GRPO adapter on the
-      same vLLM server (4-bit on the 2060, label it so). Caveat: ~3-row tables make lucky
-      matches likely, gold is unverified synthetic.
+- [x] Gretel OOD check (2026-12-16, scripts/eval_gretel.py, commit 12c8878, RTX 2060 4-bit setup):
+      gretelai/synthetic_text_to_sql test, 3,184 usable in SQLite, 399-row sample (floor 25 per
+      sql_complexity, rest proportional). Base 231/399 = GRPO 231/399 (57.9%), flips 20/20,
+      p = 1.0; no group differs (all p >= 0.73). bench/results/eval_gretel_ood.json; preds
+      data/gretel/preds.jsonl. READ WITH CAUTION: (1) 4-bit base, and the BIRD gain was never
+      measured on 4-bit, so "does not transfer" and "4-bit erases it" are confounded;
+      (2) Gretel gold is often ambiguous about columns (strict set match undercounts both).
 
-Next up: record the demo (docs/DEMO.md; stack runs locally with `make up-small`). Then the
-deferred Gretel OOD check. C: drive on the desktop is nearly full (3.6 GB free).
+Next up: record the demo (docs/DEMO.md; stack runs locally with `make up-small`). Gretel OOD check
+done (tie); open question: does the GRPO gain survive 4-bit at all (BIRD subset on the 2060). C: drive on the desktop is nearly full (3.6 GB free).
 Pods: none on the account. H100 `nzitmlz7dsmmf9` TERMINATED 2026-12-16 after all GPU work.
 All state on volume `h03krd6xdf` (EUR-IS-1, 150 GB): ckpts /workspace/ckpt/grpo/,
 merged model /workspace/models/sql-r1-mini-merged, eval preds /workspace/eval/, logs.
