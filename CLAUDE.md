@@ -136,7 +136,15 @@ Not started / unconfirmed (update when true)
       KV sizing found 0 blocks under Docker Desktop/WSL, so the KV cache is fixed at 0.75 GiB
       (5,440 tokens, max-model-len 4096); --gpu-memory-utilization 0.80 only passes the startup
       check (Windows keeps ~1 GiB). Close GPU-heavy apps (games) first.
-- [ ] README results, demo
+- [x] README results + "Run it yourself" (commits e727efb, 640132d)
+- [ ] Demo (BIRD dev databases on the desktop, stack via `make up-small`)
+- [ ] DEFERRED (user, 2026-12-16): out-of-distribution check on gretelai/synthetic_text_to_sql,
+      only after everything else is done and working. Test split 5,851 rows (Apache-2.0); each
+      row carries CREATE TABLE + INSERTs, so it is execution-scoreable. In SQLite: 3,184 usable,
+      1,035 gold fail (MySQL syntax), 835 empty/NULL gold, 630 non-SELECT, 167 context fails.
+      Plan: scripts/eval_gretel.py, fixed 400-row stratified sample, base vs GRPO adapter on the
+      same vLLM server (4-bit on the 2060, label it so). Caveat: ~3-row tables make lucky
+      matches likely, gold is unverified synthetic.
 
 Next up: README results (headline table + charts), then record the demo (stack runs locally:
 `make up-small`, client script in the README). No GPU work left.
