@@ -7,7 +7,7 @@ expose as an MCP tool. No hard deadline (as of Dec 12): get as far as possible e
 Scope is fixed; propose cuts, not additions.
 
 ## Progress (keep this section current; it is how the laptop, desktop and pod stay in sync)
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
 Done
 - [x] Foundation: execute.py, schema.py, data.py, tests, CPU CI (commit 4963136)
@@ -75,9 +75,11 @@ Not started / unconfirmed (update when true)
 Next up: re-run a short GRPO smoke with reward_workers: 16 (make grpo ARGS=--smoke) and
 check s/step + GPU use. Then decide on the zero-variance groups (options: num_generations 16,
 or drop prompts the base model always solves) before launching the full run with the user's go.
-Pods: none on the account (2026-12-15: H100 `tr2hv25ab4sjm8`, L4 `0tlziw93ybv7a3` and old
-H100 `b30d9mi13h20te` all terminated). All state is on volume `h03krd6xdf`. Next session: create a fresh H100 in EUR-IS-1 (container disk >= 50 GB, volume
-at /workspace), run scripts/setup_pod.sh, update ~/.ssh/config with the new IP/port.
+Pods: H100 `nzitmlz7dsmmf9` (sql-r1-mini-h100, $4.39/hr, EUR-IS-1, 26 vCPU, CPU quota 22.1),
+created 2026-12-16, setup_pod.sh passed. Older pods all terminated. All state on volume
+`h03krd6xdf`. Reward pool re-checked on this pod: 16 workers 0 mismatches 7.2x, 12 workers
+0 mismatches 6.3x (/workspace/logs/reward_pool_check_h100b.log). GRPO smoke with the pool:
+/workspace/logs/grpo_smoke_pool.log.
 
 Results so far (fill in from bench/results/*.json; link Trackio dashboards here)
 - Base Qwen3-4B-Instruct-2507, greedy, 768 max tokens (commit c428edd, L4, 2026-12-15):
