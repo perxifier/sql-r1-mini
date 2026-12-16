@@ -68,12 +68,17 @@ Not started / unconfirmed (update when true)
 - [x] Reward process pool (commit f1a2429, reward_workers: 16; container CPU quota 28.9).
       scripts/check_reward_pool.py on the 300 base holdout completions: 0 mismatches vs
       sequential, 56.9 s -> 9.1 s (6.2x). Log: /workspace/logs/reward_pool_check.log
-- [ ] Short GRPO smoke WITH the pool (measure s/step), then full run (500 steps)
+- [x] GRPO smoke WITH the pool (2026-12-16, H100 nzitmlz7dsmmf9): 20/20 steps, 36 s/step
+      (was ~60 s). Full 500 steps ~5 h (~$22).
+- [ ] Full GRPO run (500 steps) on the filtered prompts
 - [ ] Prompt filter (DECIDED 2026-12-16, instead of num_generations 16): rollout_filter.py
       samples 8 base answers per train question (temp 1.0, 1024 tokens), keeps questions with
       mixed results -> /workspace/data/processed/train_grpo.jsonl; grpo.yaml then trains on it.
-      keep_prompt() is the user's to write. Rollouts: /workspace/data/processed/rollouts_base.jsonl,
-      log /workspace/logs/rollout_filter.log
+      keep_prompt() written by the user: keep iff 1-7 of 8 answers are CORRECT (questions with
+      0 correct but mixed 0.1/0.0 are dropped on purpose: with scale_rewards="group" (TRL
+      default) a 0.1-vs-0.0 group gets the same +-1 advantages as a correctness group).
+      Smoke (20 questions): 6 had 0/8, 10 had 8/8, only 4 kept; 0 truncated.
+      Rollouts: /workspace/data/processed/rollouts_base.jsonl, log /workspace/logs/rollout_filter.log
 - [ ] Final dev eval table, merge LoRA, serving benchmark, charts, HF push
 - [ ] MCP server, Dockerfile + compose, README results, demo
 
