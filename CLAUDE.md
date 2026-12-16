@@ -70,12 +70,22 @@ Not started / unconfirmed (update when true)
       sequential, 56.9 s -> 9.1 s (6.2x). Log: /workspace/logs/reward_pool_check.log
 - [x] GRPO smoke WITH the pool (2026-12-16, H100 nzitmlz7dsmmf9): 20/20 steps, 36 s/step
       (was ~60 s). Full 500 steps ~5 h (~$22).
-- [ ] Full GRPO run LAUNCHED 2026-12-16 03:23 UTC on H100 nzitmlz7dsmmf9 (commit c549fbb):
-      290 steps = 2 epochs of the 1156 filtered questions, ~47 s/step -> ~3.8 h, ETA ~07:15 UTC.
-      Log /workspace/logs/grpo.log, ckpts /workspace/ckpt/grpo/checkpoint-{50..250} + final,
-      Trackio run grpo-r32-g8-lr1e-5. Step 1: reward 0.60, frac_reward_zero_std 0.125 (smoke
-      on unfiltered data: 0.63-0.88), 201 tokens mean, 0 clipped.
-      Then: eval every checkpoint on the holdout, pick the best, run it once on dev.
+- [x] Full GRPO run 2026-12-16 03:23-07:08 UTC on H100 nzitmlz7dsmmf9 (commit c549fbb):
+      290 steps = 2 epochs of the 1156 filtered questions, 3 h 45 min, EXIT=0.
+      Log /workspace/logs/grpo.log, ckpts /workspace/ckpt/grpo/checkpoint-{50,100,...,290} + final,
+      Trackio run grpo-r32-g8-lr1e-5. Reward epoch 1 0.650 -> epoch 2 0.699 (same questions);
+      zero-std groups 31% -> 42%; mean length 242 -> ~290 tokens; KL ~0.01 early, 0.12-0.16
+      avg in steps 146-250 (single-step spikes to 0.99 at 147, 0.47 at 153), 0.085 at the end.
+- [x] Holdout eval of every checkpoint at 768 tokens (bench/results/eval_grpo_ck*_holdout.json):
+      ck50 74.0% (15 gained/6 lost, p=0.078), ck100 72.3%, ck150 72.0%, ck200 72.3%,
+      ck250 74.0% (17/8, p=0.11), ck290 73.3% (13/6) vs base 71.0%. Every no-SQL answer was
+      cut off at exactly 768 tokens (GRPO answers are longer: median 740-830 chars vs 425),
+      so the 768 cap penalised checkpoints unevenly (ck150: 7 cut off; base: 1).
+- [ ] DECIDED 2026-12-16: eval at max_tokens 1024 (= GRPO max_completion_length) from now on.
+      Re-running base + all checkpoints on the holdout at 1024 (*_holdout_t1024), log
+      /workspace/logs/eval_holdout_t1024.log. Pick rule: best holdout accuracy, tie -> earlier
+      checkpoint. Then base AND the pick on dev at 1024 (base 60.3% at 768 stays on record).
+      Compare with scripts/compare_preds.py (per-question flips + exact sign test).
 - [ ] Prompt filter (DECIDED 2026-12-16, instead of num_generations 16): rollout_filter.py
       samples 8 base answers per train question (temp 1.0, 1024 tokens), keeps questions with
       mixed results -> /workspace/data/processed/train_grpo.jsonl; grpo.yaml then trains on it.
