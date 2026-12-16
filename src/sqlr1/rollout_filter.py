@@ -38,8 +38,7 @@ def keep_prompt(rewards: list[float]) -> bool:
     0.1 (runs but wrong) or 0.0 (no SQL / error / timeout).
     Return True to keep the question for GRPO training.
     """
-    # TODO(user): the keep/drop rule. See the questions in the chat message.
-    raise NotImplementedError
+    return not (all(r == CORRECT for r in rewards) or all(r != CORRECT for r in rewards))
 
 
 def rollout(train_path: Path, out_path: Path, model: str, workers: int,
