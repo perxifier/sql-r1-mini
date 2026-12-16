@@ -1,0 +1,41 @@
+{
+  "name": "grpo_ck150_holdout",
+  "commit": "c393f35",
+  "time": "2026-12-16T07:33:38+00:00",
+  "config": {
+    "model": "/workspace/models/qwen3-4b",
+    "lora": "/workspace/ckpt/grpo/checkpoint-150",
+    "data": "/workspace/data/processed/train_holdout.jsonl",
+    "limit": null,
+    "n": 300,
+    "temperature": 0.0,
+    "max_tokens": 768,
+    "max_model_len": 8192
+  },
+  "metrics": {
+    "overall": {
+      "n": 300,
+      "accuracy": 0.72,
+      "executes": 0.9466666666666667,
+      "no_sql": 0.023333333333333317
+    },
+    "by_difficulty": {
+      "simple": {
+        "n": 0,
+        "accuracy": null
+      },
+      "moderate": {
+        "n": 0,
+        "accuracy": null
+      },
+      "challenging": {
+        "n": 0,
+        "accuracy": null
+      }
+    }
+  },
+  "seconds": {
+    "generate": 217.8,
+    "score": 52.5
+  }
+}
