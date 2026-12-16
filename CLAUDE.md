@@ -137,7 +137,13 @@ Not started / unconfirmed (update when true)
       (5,440 tokens, max-model-len 4096); --gpu-memory-utilization 0.80 only passes the startup
       check (Windows keeps ~1 GiB). Close GPU-heavy apps (games) first.
 - [x] README results + "Run it yourself" (commits e727efb, 640132d)
-- [ ] Demo (BIRD dev databases on the desktop, stack via `make up-small`)
+- [x] Demo SET UP (2026-12-16), not yet recorded: BIRD dev databases on the desktop at
+      data/bird/dev_20240627/dev_databases (1.4 GB); mcp recreated with SQLR1_DB_DIR there.
+      Prompt tokens per DB (4096 context on the 2060): 9/11 fit; card_games 3,788 and
+      european_football_2 5,191 too big, california_schools 3,163 tight. 10 moderate dev
+      questions through MCP (4-bit): 4/10 match gold (n too small to judge 4-bit accuracy),
+      13-24 s each. Script with checked questions: docs/DEMO.md.
+- [ ] Record the demo (follow docs/DEMO.md)
 - [ ] DEFERRED (user, 2026-12-16): out-of-distribution check on gretelai/synthetic_text_to_sql,
       only after everything else is done and working. Test split 5,851 rows (Apache-2.0); each
       row carries CREATE TABLE + INSERTs, so it is execution-scoreable. In SQLite: 3,184 usable,
@@ -146,8 +152,8 @@ Not started / unconfirmed (update when true)
       same vLLM server (4-bit on the 2060, label it so). Caveat: ~3-row tables make lucky
       matches likely, gold is unverified synthetic.
 
-Next up: README results (headline table + charts), then record the demo (stack runs locally:
-`make up-small`, client script in the README). No GPU work left.
+Next up: record the demo (docs/DEMO.md; stack runs locally with `make up-small`). Then the
+deferred Gretel OOD check. C: drive on the desktop is nearly full (3.6 GB free).
 Pods: none on the account. H100 `nzitmlz7dsmmf9` TERMINATED 2026-12-16 after all GPU work.
 All state on volume `h03krd6xdf` (EUR-IS-1, 150 GB): ckpts /workspace/ckpt/grpo/,
 merged model /workspace/models/sql-r1-mini-merged, eval preds /workspace/eval/, logs.
