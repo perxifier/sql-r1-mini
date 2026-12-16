@@ -4,7 +4,7 @@ BIRD ?= /root/bird
 OUT  ?= /workspace/data/processed
 MODEL ?= /workspace/models/qwen3-4b
 
-.PHONY: data test lint eval sft grpo bench mcp up down
+.PHONY: data test lint eval sft grpo bench mcp up up-small down
 
 data:
 	python -m sqlr1.data --bird-dir $(BIRD) --out-dir $(OUT) --tokenizer $(MODEL) $(ARGS)
@@ -34,6 +34,11 @@ mcp:
 # vLLM (GPU) + MCP server. Set SQLR1_DB_DIR to a folder of SQLite databases.
 up:
 	docker compose up --build -d
+
+# 6 GB consumer GPU (RTX 2060): 4-bit base from ./models, see compose.small-gpu.yaml
+up-small:
+	bash scripts/fetch_small_gpu_models.sh
+	docker compose -f compose.yaml -f compose.small-gpu.yaml up --build -d
 
 down:
 	docker compose down

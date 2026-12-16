@@ -124,12 +124,22 @@ Not started / unconfirmed (update when true)
       Qwen/Qwen3-4B-Instruct-2507 + the HF adapter as `sql-r1-mini` (LoRA; merged model is a
       commented alternative); mcp service waits for vLLM health. DBs mounted read-only from
       $SQLR1_DB_DIR; ports bound to 127.0.0.1. `make up` / `make down`.
-      `docker compose config` valid; image NOT yet built (Docker Desktop was not running),
-      full stack NOT yet run (needs an NVIDIA GPU host).
+      MCP image built (499 MB), container checked: runs as uid 10001, DB mount read-only.
+- [x] Full stack RUN on the desktop RTX 2060 (6 GB, Turing) via compose.small-gpu.yaml
+      (`make up-small`), 2026-12-16. MCP client -> MCP server -> vLLM (our LoRA) -> read-only
+      SQLite: 3/3 answerable demo questions correct, ~6-14 s each (eager mode, int4, Turing).
+      Small-GPU lessons: vLLM 0.35 dropped bitsandbytes and its on-load FP8/FP4 quant needs Ada+,
+      so the base is the pre-quantized vllm/Qwen3-4B-Instruct-2507-GPTQ-Int4 (3.4 GB, compressed-
+      tensors W4A16) + our adapter (accuracy vs bf16 NOT measured: demo only). Weights fetched
+      on the host by scripts/fetch_small_gpu_models.sh into ./models (Docker's network dropped
+      long HF downloads mid-file; curl -C - resumes; sha256 checked = fb3688e3...). vLLM's auto
+      KV sizing found 0 blocks under Docker Desktop/WSL, so the KV cache is fixed at 0.75 GiB
+      (5,440 tokens, max-model-len 4096); --gpu-memory-utilization 0.80 only passes the startup
+      check (Windows keeps ~1 GiB). Close GPU-heavy apps (games) first.
 - [ ] README results, demo
 
-Next up: build the MCP image locally (start Docker Desktop), README results, then the demo
-(full compose stack on a GPU pod or GPU machine). No GPU work left.
+Next up: README results (headline table + charts), then record the demo (stack runs locally:
+`make up-small`, client script in the README). No GPU work left.
 Pods: none on the account. H100 `nzitmlz7dsmmf9` TERMINATED 2026-12-16 after all GPU work.
 All state on volume `h03krd6xdf` (EUR-IS-1, 150 GB): ckpts /workspace/ckpt/grpo/,
 merged model /workspace/models/sql-r1-mini-merged, eval preds /workspace/eval/, logs.

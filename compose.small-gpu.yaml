@@ -1,0 +1,55 @@
+# Override for small consumer GPUs (tested target: RTX 2060, 6 GB, Turing / compute 7.5):
+#
+#   bash scripts/fetch_small_gpu_models.sh          # once: ~3.7 GB into ./models, resumable
+#   docker compose -f compose.yaml -f compose.small-gpu.yaml up --build -d
+#
+# What changes vs compose.yaml, and why:
+# - Base weights: a 4-bit GPTQ copy of Qwen3-4B-Instruct-2507 published by the vLLM project
+#   (vllm/Qwen3-4B-Instruct-2507-GPTQ-Int4, 3.4 GB vs ~8 GB in bf16). vLLM 0.35 has no
+#   bitsandbytes, and its on-load quantizers (FP8/FP4) need Ada or newer, so a pre-quantized
+#   checkpoint is the only 4-bit path on Turing. Our LoRA adapter is applied on top of it, as
+#   in QLoRA serving. Accuracy can drop a little vs the bf16 numbers in bench/results (not
+#   measured): this setup is for demos.
+# - Weights come from ./models (downloaded on the host by the script above) and vLLM runs
+#   offline: Docker's network dropped long Hugging Face downloads mid-file on the test machine.
+# - --dtype half: Turing has no bf16.
+# - --max-model-len 4096 (prompt + answer): on the 2060 only ~0.65 GiB is left for the KV cache
+#   (~147 KB/token, ~4,600 tokens), so 5120 and 6144 did not fit. Enough for most BIRD schemas;
+#   a prompt that is too long comes back from ask_database as an error, not a crash.
+#   With a game or other GPU apps open, less is free: SQLR1_MAX_MODEL_LEN=2048 docker compose ...
+# - --max-num-batched-tokens 1024: smaller prefill chunks, so smaller activation buffers.
+# - --kv-cache-memory 0.75 GiB (~5,400 tokens at ~147 KB/token): a fixed KV cache size. vLLM's
+#   automatic sizing (--gpu-memory-utilization, or the extensible cache's default) found
+#   0 KV blocks under Docker Desktop/WSL even with 0.5 GiB free; an explicit size works.
+#   --gpu-memory-utilization 0.80 then only sets the startup free-memory check (Windows keeps
+#   ~1 GiB of a 6 GB card, so the 0.92 default fails it). Override with SQLR1_KV_CACHE_BYTES; close GPU-heavy apps (games) first on a 6 GB card.
+# - --max-num-seqs 4 / --enforce-eager: a demo, not a throughput server; skipping CUDA graphs
+#   saves memory and startup time.
+services:
+  vllm:
+    command:
+      - /models/qwen3-4b-instruct-2507-gptq-int4
+      - --enable-lora
+      - --lora-modules
+      - sql-r1-mini=/models/sql-r1-mini-lora
+      - --max-lora-rank
+      - "32"
+      - --dtype
+      - half
+      - --max-model-len
+      - "${SQLR1_MAX_MODEL_LEN:-4096}"
+      - --max-num-batched-tokens
+      - "1024"
+      - --kv-cache-memory
+      - "${SQLR1_KV_CACHE_BYTES:-805306368}"
+      - --gpu-memory-utilization
+      - "0.80"
+      - --max-num-seqs
+      - "4"
+      - --enforce-eager
+      - --port
+      - "8000"
+    environment:
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - ./models:/models:ro
