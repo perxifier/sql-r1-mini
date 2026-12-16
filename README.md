@@ -92,6 +92,111 @@ With one user, SGLang is slightly faster: 4.2 ms per output token against 4.4 ms
 
 ![Serving throughput and latency](bench/charts/serving.png)
 
+## Run it yourself
+
+The stack is two containers. vLLM serves the base model with this project's LoRA adapter under the name `sql-r1-mini`. An MCP server in front of it gives an agent two tools:
+
+- `list_databases`: lists the databases it can query.
+- `ask_database(question, db_id, evidence="")`: has the trained model write SQL, runs that SQL read-only with a timeout, and returns the rows.
+
+The agent handles the conversation; the small model only writes SQL.
+
+### 1. Databases
+
+Point `SQLR1_DB_DIR` at a folder of SQLite files. Two layouts work: BIRD's (`<db_id>/<db_id>.sqlite`) or plain `*.sqlite` files. The folder is mounted read-only. To use the 11 BIRD dev databases (about 1.5 GB):
+
+```bash
+wget https://bird-bench.oss-cn-beijing.aliyuncs.com/dev.zip   # server is in Beijing; can be slow
+unzip dev.zip
+cd dev_20240627 && unzip dev_databases.zip && cd ..          # the databases are a zip inside the zip
+export SQLR1_DB_DIR=$PWD/dev_20240627/dev_databases
+```
+
+### 2. Start the stack (Docker + NVIDIA GPU)
+
+You need Docker with GPU access: the NVIDIA Container Toolkit on Linux, or Docker Desktop with the WSL 2 backend on Windows.
+
+| GPU | Command | What runs |
+| --- | --- | --- |
+| 16 GB or more | `make up` | `Qwen/Qwen3-4B-Instruct-2507` (bf16) + the adapter from Hugging Face, 8,192-token context. The first start downloads ~8 GB. |
+| 6 GB (tested on an RTX 2060) | `make up-small` | A 4-bit GPTQ copy of the base model (`vllm/Qwen3-4B-Instruct-2507-GPTQ-Int4`) + the adapter, 4,096-token context. The weights (~3.7 GB) are downloaded first into `./models`, with resume. |
+
+Without `make`, run `docker compose up --build -d`, or for the small setup `bash scripts/fetch_small_gpu_models.sh`, then `docker compose -f compose.yaml -f compose.small-gpu.yaml up --build -d`.
+
+Before you use the 6 GB setup:
+
+- The accuracy numbers above were measured in bf16. The 4-bit setup was not measured, so treat it as a demo.
+- Each answer takes 6–14 s on the RTX 2060, against about 1 s on an H100.
+- Close games and other GPU-heavy apps first. The comments in [compose.small-gpu.yaml](compose.small-gpu.yaml) explain each memory setting.
+
+The MCP server starts once vLLM reports healthy. To check both:
+
+```bash
+docker compose ps              # both services: running (healthy)
+curl -s localhost:8000/v1/models   # lists sql-r1-mini
+```
+
+Both ports are bound to `127.0.0.1` because neither service has authentication. Stop everything with `make down` (or `docker compose down`).
+
+### 3. Connect an agent
+
+The MCP endpoint is `http://127.0.0.1:8100/mcp`. In Claude Code:
+
+```bash
+claude mcp add --transport http sql-r1-mini http://127.0.0.1:8100/mcp
+```
+
+Then ask something like *"Using sql-r1-mini, which city in the schools database has the highest average SAT math score?"*. A call to `ask_database` returns JSON like this (a real response from the RTX 2060 setup; the model's reasoning text is left out):
+
+```json
+{
+  "db_id": "schools",
+  "question": "Which city has the highest average SAT math score?",
+  "sql": "SELECT city\nFROM schools\nWHERE sat_math IS NOT NULL\nGROUP BY city\nORDER BY AVG(sat_math) DESC\nLIMIT 1;",
+  "error": null,
+  "columns": ["city"],
+  "rows": [["Oakland"]],
+  "row_count": 1,
+  "truncated": false,
+  "latency_ms": {"generate": 14102.2, "execute": 8.0}
+}
+```
+
+Errors come back as data, not exceptions, so the agent can read them and retry. That covers bad SQL, a timeout, an unknown database, or the model server being down. Results are capped at 50 rows (`truncated: true` when cut).
+
+### Without Docker
+
+```bash
+pip install -e ".[serve]"
+vllm serve Qwen/Qwen3-4B-Instruct-2507 --enable-lora \
+    --lora-modules sql-r1-mini=Lelouch404/sql-r1-mini-qwen3-4b --max-lora-rank 32
+# in another shell; stdio transport, for clients that launch the server themselves:
+claude mcp add sql-r1-mini -e SQLR1_DB_DIR=$SQLR1_DB_DIR -e SQLR1_MODEL=sql-r1-mini \
+    -- python mcp_server/server.py
+```
+
+`python mcp_server/server.py --http --port 8100` serves over HTTP instead. `SQLR1_LLM_URL` points the MCP server at any OpenAI-compatible endpoint; the default is `http://localhost:8000/v1`.
+
+### Tests (CPU only, no GPU or BIRD data needed)
+
+```bash
+pip install -e ".[dev,serve]"
+pytest -q
+```
+
+The tests build tiny SQLite databases and use a fake model. CI runs the same suite on every push.
+
+### Retraining
+
+Training ran on a single H100 80 GB pod. [scripts/setup_pod.sh](scripts/setup_pod.sh) installs the environments and downloads Qwen and BIRD. After that, the pipeline is:
+
+1. `make data`: filter and split BIRD train.
+2. `python -m sqlr1.rollout_filter rollout`, then `python -m sqlr1.rollout_filter filter`: sample 8 answers per training question, then keep the questions with 1–7 correct.
+3. `make grpo`: train (about 3 h 45 min).
+4. `make eval MODEL=...`: evaluate.
+
+[docs/SYSTEM.md](docs/SYSTEM.md) explains each stage and the design decisions behind it.
+
 ## Stack
 
 PyTorch · Hugging Face Transformers, TRL, PEFT (LoRA) · vLLM · SGLang · SQLite · FastMCP · Docker · GitHub Actions · Trackio
