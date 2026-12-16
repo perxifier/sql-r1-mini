@@ -89,3 +89,10 @@ def test_execute_returns_columns_and_honours_max_rows(db_path):
     assert res.columns == ("id", "name") and len(res.rows) == 3 and res.truncated
     full = execute_sql(db_path, "SELECT id FROM schools")  # reward path: everything, no cap
     assert len(full.rows) == 4 and not full.truncated
+
+
+def test_model_server_failure_is_an_error_not_an_exception(db_path):
+    def down(messages):
+        raise ConnectionError("vLLM is not running")
+    out = ask("q", "schools", dbs(db_path), down)
+    assert out["error"] == "model call failed: ConnectionError: vLLM is not running"

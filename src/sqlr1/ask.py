@@ -76,7 +76,11 @@ def ask(question: str, db_id: str, databases: dict[str, Path], generate: Generat
     # no sample rows) would silently lose much of what GRPO taught the adapter.
     messages = build_messages(cached_schema(db_path), question, evidence)
     t0 = time.perf_counter()
-    text = generate(messages)
+    try:
+        text = generate(messages)
+    except Exception as e:  # model server down, timeout, bad model name: still answer as data
+        return {"db_id": db_id, "question": question, "sql": None,
+                "error": f"model call failed: {type(e).__name__}: {e}"}
     gen_ms = round(1000 * (time.perf_counter() - t0), 1)
 
     sql = extract_sql(text)
